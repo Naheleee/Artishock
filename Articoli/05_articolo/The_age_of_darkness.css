@@ -42,6 +42,7 @@
 /* Sitoweb Artishock */
 
 :root {
+    color-scheme: dark;
     --color-pink: #ff3eb5;
     --color-black: #000000;
     --color-white: #ffffff;
@@ -50,6 +51,7 @@
 }
 
 html {
+    background-color: var(--color-black);
     margin: 0;
     padding: 0;
     scroll-behavior: smooth;
@@ -65,6 +67,7 @@ html::-webkit-scrollbar-track {
 }
 
 body {
+    background-color: var(--color-black);
     margin: 0;
     padding: 0;
 }

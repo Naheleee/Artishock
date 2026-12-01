@@ -1,48 +1,305 @@
-const studentList = document.querySelector(".nomistudenti");
+const transitionStyle = document.createElement("style");
+transitionStyle.textContent = `
+    .article-page-transition {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 450ms ease;
+    }
+    .navigazione,
+    .previous-article-btn,
+    .next-article-btn,
+    .nomistudenti,
+    .paginearticolo {
+        position: relative;
+        z-index: 10001;
+    }
+    .navbar span[role="link"] {
+        cursor: pointer;
+    }
+    .navbar span[aria-current="page"] {
+        background-color: var(--color-pink);
+    }
+    .navbar span[role="link"]:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+        z-index: 1;
+    }
+    .previous-article-btn,
+    .next-article-btn {
+        transition: opacity 450ms ease;
+    }
+`;
+document.head.append(transitionStyle);
 
-if (studentList) {
+const transitionOverlay = document.createElement("div");
+transitionOverlay.className = "article-page-transition";
+transitionOverlay.setAttribute("aria-hidden", "true");
+document.body.append(transitionOverlay);
+
+let isTransitioning = false;
+let chapterData = null;
+
+const wait = (milliseconds) => new Promise((resolve) => {
+    window.setTimeout(resolve, milliseconds);
+});
+
+async function loadChapterData() {
+    if (chapterData) return chapterData;
+
     const siteRoot = new URL("../../", document.baseURI);
+    const response = await fetch(new URL("JSON/chapters.json", siteRoot));
+    if (!response.ok) {
+        throw new Error(`Could not load chapters: ${response.status}`);
+    }
 
-    fetch(new URL("JSON/chapters.json", siteRoot))
-        .then((response) => {
-            if (!response.ok) {
-                throw new Error(`Could not load chapters: ${response.status}`);
+    chapterData = await response.json();
+    if (!Array.isArray(chapterData.chapters)) {
+        throw new Error("Article data must contain a chapters array.");
+    }
+    return chapterData;
+}
+
+async function navigateTo(target, { updateHistory = true } = {}) {
+    if (!target || isTransitioning) return;
+    isTransitioning = true;
+
+    const siteRoot = new URL("../../", document.baseURI);
+    const targetUrl = new URL(target.url, siteRoot);
+    const oldNavigation = document.querySelector(".navigazione");
+
+    transitionOverlay.style.pointerEvents = "auto";
+    transitionOverlay.style.opacity = "1";
+
+    try {
+        const [response] = await Promise.all([
+            fetch(targetUrl),
+            wait(450)
+        ]);
+        if (!response.ok) {
+            throw new Error(`Could not load article: ${response.status}`);
+        }
+
+        const html = await response.text();
+        const targetDocument = new DOMParser().parseFromString(html, "text/html");
+        const targetMain = targetDocument.querySelector("main");
+        const currentMain = document.querySelector("main");
+        const targetTitle = targetDocument.querySelector("title");
+        const targetStylesheet = targetDocument.querySelector('link[rel="stylesheet"]');
+
+        if (!targetMain || !currentMain) {
+            throw new Error("Article page structure is missing.");
+        }
+
+        if (targetStylesheet) {
+            const currentStylesheet = document.querySelector('link[rel="stylesheet"]');
+            const stylesheetUrl = new URL(targetStylesheet.getAttribute("href"), targetUrl);
+            if (currentStylesheet) {
+                currentStylesheet.href = stylesheetUrl.href;
             }
-            return response.json();
-        })
-        .then((data) => {
-            if (!Array.isArray(data.chapters)) {
-                throw new Error("Article data must contain a chapters array.");
+        }
+
+        currentMain.innerHTML = targetMain.innerHTML;
+
+        if (targetTitle) {
+            document.title = targetTitle.textContent;
+        }
+
+        const newNavigation = document.querySelector(".navigazione");
+        if (oldNavigation && newNavigation) {
+            newNavigation.replaceWith(oldNavigation);
+        }
+
+        if (updateHistory) {
+            window.history.pushState({}, "", targetUrl.href);
+        }
+        await initArticlePage();
+
+        requestAnimationFrame(() => {
+            transitionOverlay.style.opacity = "0";
+        });
+        window.setTimeout(() => {
+            transitionOverlay.style.pointerEvents = "none";
+            isTransitioning = false;
+        }, 450);
+    } catch (error) {
+        console.error("Failed to navigate to article.", error);
+        transitionOverlay.style.opacity = "0";
+        transitionOverlay.style.pointerEvents = "none";
+        isTransitioning = false;
+    }
+}
+
+window.addEventListener("popstate", async () => {
+    try {
+        const data = await loadChapterData();
+        const siteRoot = new URL("../../", document.baseURI);
+        const chapter = data.chapters.find((entry) => (
+            typeof entry.url === "string"
+            && new URL(entry.url, siteRoot).pathname === window.location.pathname
+        ));
+
+        if (!chapter) {
+            throw new Error("Could not find the current article in chapter data.");
+        }
+        await navigateTo(chapter, { updateHistory: false });
+    } catch (error) {
+        console.error("Failed to navigate using browser history.", error);
+    }
+});
+
+async function initArticlePage() {
+    const articleTitle = document.querySelector(".titolo");
+    const studentList = document.querySelector(".nomistudenti");
+    const pageRange = document.querySelector(".paginearticolo");
+    const previousButton = document.querySelector(".previous-article-btn");
+    const nextButton = document.querySelector(".next-article-btn");
+    const navbar = document.querySelector(".navbar");
+
+    if (!articleTitle && !studentList && !pageRange && !previousButton && !nextButton && !navbar) return;
+
+    const siteRoot = new URL("../../", document.baseURI);
+    try {
+        const data = await loadChapterData();
+        const chapter = data.chapters.find((entry) => (
+            typeof entry.url === "string"
+            && new URL(entry.url, siteRoot).pathname === window.location.pathname
+        ));
+
+        if (!chapter) {
+            throw new Error("Could not find the current article in chapter data.");
+        }
+
+        if (typeof chapter.title !== "string" || !chapter.title.trim()) {
+            throw new Error("Article title is missing.");
+        }
+        if (articleTitle) {
+            articleTitle.textContent = chapter.title;
+        }
+        document.title = chapter.title;
+
+        const chapterIndex = data.chapters.indexOf(chapter);
+            const enableNavigationButton = (button, target) => {
+                if (!button) return;
+
+                if (!target) {
+                    button.style.transition = "none";
+                    button.style.opacity = "1";
+                    button.style.pointerEvents = "none";
+                    button.setAttribute("aria-hidden", "true");
+                    button.removeAttribute("role");
+                    button.removeAttribute("tabindex");
+                    button.onclick = null;
+                    button.onkeydown = null;
+                    void button.offsetWidth;
+                    requestAnimationFrame(() => {
+                        button.style.transition = "";
+                        button.style.opacity = "0";
+                    });
+                    return;
+                }
+
+                const wasHidden = button.getAttribute("aria-hidden") === "true";
+                if (wasHidden) {
+                    button.style.transition = "none";
+                    button.style.opacity = "0";
+                    void button.offsetWidth;
+                    requestAnimationFrame(() => {
+                        button.style.transition = "";
+                        button.style.opacity = "1";
+                    });
+                } else {
+                    button.style.opacity = "1";
+                }
+                button.style.pointerEvents = "auto";
+                button.removeAttribute("aria-hidden");
+                button.setAttribute("role", "link");
+                button.setAttribute("tabindex", "0");
+                button.style.cursor = "pointer";
+
+                button.onclick = () => navigateTo(target);
+                button.onkeydown = (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        navigateTo(target);
+                    }
+                };
+            };
+
+            enableNavigationButton(previousButton, chapterIndex > 0 ? data.chapters[chapterIndex - 1] : null);
+            enableNavigationButton(nextButton, chapterIndex >= 0 && chapterIndex < data.chapters.length - 1
+                ? data.chapters[chapterIndex + 1]
+                : null);
+
+            if (navbar) {
+                navbar.removeAttribute("aria-hidden");
+                navbar.setAttribute("role", "navigation");
+                navbar.setAttribute("aria-label", "Article pages");
+
+                navbar.querySelectorAll("span").forEach((segment, index) => {
+                    const target = data.chapters[index];
+                    if (!target) {
+                        segment.removeAttribute("role");
+                        segment.removeAttribute("tabindex");
+                        segment.removeAttribute("aria-label");
+                        segment.onclick = null;
+                        segment.onkeydown = null;
+                        return;
+                    }
+
+                    segment.setAttribute("role", "link");
+                    segment.setAttribute("tabindex", "0");
+                    segment.setAttribute("aria-label", `Go to article: ${target.title}`);
+                    if (index === chapterIndex) {
+                        segment.setAttribute("aria-current", "page");
+                    } else {
+                        segment.removeAttribute("aria-current");
+                    }
+                    segment.onclick = () => navigateTo(target);
+                    segment.onkeydown = (event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            navigateTo(target);
+                        }
+                    };
+                });
             }
 
-            const chapter = data.chapters.find((entry) => (
-                typeof entry.url === "string"
-                && new URL(entry.url, siteRoot).pathname === window.location.pathname
-            ));
+            if (studentList) {
+                if (!Array.isArray(chapter.students) || !chapter.students.every((student) => (
+                    student && typeof student.name === "string" && student.name.trim()
+                ))) {
+                    throw new Error("Article student data must contain names.");
+                }
 
-            if (!chapter) {
-                throw new Error("Could not find the current article in chapter data.");
+                const names = chapter.students.map((student) => {
+                    const name = document.createElement("p");
+                    name.className = "singolonome";
+                    name.textContent = student.name;
+                    return name;
+                });
+
+                studentList.replaceChildren(...names);
             }
-            if (!Array.isArray(chapter.students) || !chapter.students.every((student) => (
-                student && typeof student.name === "string" && student.name.trim()
-            ))) {
-                throw new Error("Article student data must contain names.");
+
+            if (pageRange) {
+                if (typeof chapter.page_range !== "string" || !chapter.page_range.trim()) {
+                    throw new Error("Article page range is missing.");
+                }
+                pageRange.textContent = chapter.page_range.replace("-", " - ");
             }
-
-            const names = chapter.students.map((student) => {
-                const name = document.createElement("p");
-                name.className = "singolonome";
-                name.textContent = student.name;
-                return name;
-            });
-
-            studentList.replaceChildren(...names);
-        })
-        .catch((error) => {
-            console.error("Failed to load article student names.", error);
+    } catch (error) {
+        console.error("Failed to load article student names.", error);
+        if (studentList) {
             const message = document.createElement("p");
             message.className = "singolonome";
             message.textContent = "Student names could not be loaded.";
             studentList.replaceChildren(message);
-        });
+        }
+    }
 }
+
+initArticlePage();
