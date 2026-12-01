@@ -4,7 +4,7 @@ const gradientSymbols = document.querySelectorAll(".gradient-symbol1, .gradient-
 const articleCards = document.querySelector(".article-cards");
 
 if (articleCards) {
-    fetch("Articoli/01_articolo/chapters.json")
+    fetch("JSON/chapters.json")
         .then((response) => {
             if (!response.ok) {
                 throw new Error(`Could not load articles: ${response.status}`);
