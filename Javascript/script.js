@@ -1,6 +1,46 @@
 const navLinks = document.querySelectorAll(".nav-link");
 const sections = document.querySelectorAll(".sections");
 const gradientSymbols = document.querySelectorAll(".gradient-symbol1, .gradient-symbol2");
+const articleCards = document.querySelector(".article-cards");
+
+if (articleCards) {
+    fetch("Articoli/01_articolo/chapters.json")
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error(`Could not load articles: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then((data) => {
+            if (!Array.isArray(data.chapters)) {
+                throw new Error("Article data must contain a chapters array.");
+            }
+
+            data.chapters.forEach((chapter) => {
+                const card = document.createElement("a");
+                card.className = "article-card col-1";
+                card.href = chapter.url;
+
+                const title = document.createElement("h3");
+                title.textContent = chapter.title;
+
+                const subtitle = document.createElement("p");
+                subtitle.className = "article-card-subtitle";
+                subtitle.textContent = chapter.description;
+
+                const pages = document.createElement("h3");
+                pages.className = "article-card-pages";
+                pages.textContent = chapter.page_range.replace(/\s+/g, "");
+
+                card.append(title, subtitle, pages);
+                articleCards.append(card);
+            });
+        })
+        .catch((error) => {
+            console.error("Failed to load article cards.", error);
+            articleCards.textContent = "Articles could not be loaded.";
+        });
+}
 
 gradientSymbols.forEach((symbol) => {
     const gradientSquares = symbol.querySelectorAll("span");

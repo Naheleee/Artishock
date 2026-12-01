@@ -97,6 +97,113 @@ main {
     background-color: var(--color-black);
 }
 
+.article-cards {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 20px;
+    align-self: start;
+    z-index: 2;
+}
+
+.article-card {
+    --article-card-grey: #303030;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 14rem;
+    min-width: 0;
+    padding: 16px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background-color: var(--article-card-grey);
+    color: var(--color-white);
+    border-radius: 0.5rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 800ms ease;
+}
+
+.article-card::before {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 200%;
+    background: linear-gradient(
+        to bottom,
+        var(--article-card-grey) 0%,
+        var(--color-pink) 25%,
+        var(--color-white) 50%,
+        var(--color-white) 100%
+    );
+    content: "";
+    pointer-events: none;
+    transform: translateY(100%) scale(0.96);
+    transition: transform 1000ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.article-card > * {
+    position: relative;
+    z-index: 1;
+    transition: color 100ms ease;
+}
+
+.article-card:hover::before,
+.article-card:focus-visible::before {
+    transform: translateY(-50%) scale(1.04);
+}
+
+.article-card:hover,
+.article-card:focus-visible {
+    color: var(--color-black);
+}
+
+.article-card:hover h3,
+.article-card:focus-visible h3,
+.article-card:hover .article-card-subtitle,
+.article-card:focus-visible .article-card-subtitle {
+    color: var(--color-black);
+    transition-delay: 0ms;
+}
+
+.article-card:hover .article-card-pages,
+.article-card:focus-visible .article-card-pages {
+    transition-delay: 100ms;
+}
+
+.article-card:hover .article-card-subtitle,
+.article-card:focus-visible .article-card-subtitle {
+    transition-delay: 200ms;
+}
+
+.article-card:hover h3:first-of-type,
+.article-card:focus-visible h3:first-of-type {
+    transition-delay: 300ms;
+}
+
+.article-card:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: 3px;
+}
+
+.article-card-subtitle {
+    font-family: 'Ronzino-Regular', sans-serif;
+    font-size: clamp(0.5rem, 5vw, 1rem);
+    font-weight: normal;
+    letter-spacing: 0;
+    line-height: 1.1;
+    margin: 0;
+    padding: 0;
+    transition-delay: 300ms;
+}
+
+.article-card-pages {
+    margin-top: auto;
+}
+
 .section3 {
     background-color: var(--color-black);
 }
@@ -159,6 +266,79 @@ main {
 
 .col-12 {
     grid-column: span 12;
+}
+
+.curators-title {
+    display: flex;
+    flex-direction: column;
+}
+
+.curators-title span:first-child {
+    margin-bottom: 1em;
+}
+
+.curators-title span:hover {
+    color: var(--color-pink);
+    cursor: pointer;
+}
+
+.curator-list > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.curator-list > span:first-child:hover {
+    color: var(--color-white);
+}
+
+.curator-symbol {
+    width: 0.8em;
+    height: 0.8em;
+    object-fit: contain;
+}
+
+.curator-list > span:not(:first-child) {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.curator-list > span:not(:first-child):hover::before {
+    content: "";
+    flex: 0 0 0.8em;
+    height: 0.8em;
+    background: url("../Assets/Images/rel_symbol_2.png") center / contain no-repeat;
+}
+
+.students-title > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.students-title > span:first-child:hover {
+    color: var(--color-white);
+}
+
+.student-symbol {
+    width: 0.7em;
+    height: 0.7em;
+    object-fit: contain;
+     height: 0.7em;
+}
+
+.students-title > span:not(:first-child) {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.students-title > span:not(:first-child):hover::before {
+    content: "";
+    flex: 0 0 0.7em;
+    height: 0.7em;
+    background: url("../Assets/Images/stu_symbol_2.png") center / contain no-repeat;
 }
 
 .columns {
@@ -548,6 +728,10 @@ ul.nav {
         display: none;
     }
 
+    .article-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .col-7,
     .col-8,
     .col-9,
@@ -603,5 +787,16 @@ ul.nav {
 
     .gradient-symbol2 {
         grid-column: 4 / span 3;
+    }
+}
+
+@media (max-width: 599px) {
+    .article-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .article-card {
+        padding: 12px;
     }
 }

@@ -1,0 +1,111 @@
+{
+  "chapters": [
+    {
+      "chapter_number": 1,
+      "img": "images/chapter-1.jpg",
+      "alt": "A sunrise over a quiet mountain valley",
+      "title": "The Beginning",
+      "description": "An introduction to the journey and the setting of the story.",
+      "page_range": "1-4",
+      "url": "Articoli/01_articolo/01_articolo.html",
+      "text": "The morning mist lingered over the valley as the first light of dawn broke across the peaks."
+    },
+    {
+      "chapter_number": 2,
+      "img": "images/chapter-2.jpg",
+      "alt": "A winding stone path through a dense forest",
+      "title": "Into the Woods",
+      "description": "The protagonist steps onto the ancient trail and faces the first challenge.",
+      "page_range": "5-8",
+      "url": "Articoli/01_articolo/01_articolo.html",
+      "text": "Every step deeper into the forest brought a new silence, broken only by the crunch of leaves underfoot."
+    },
+    {
+      "chapter_number": 3,
+      "img": "images/chapter-3.jpg",
+      "alt": "A wooden cabin with warm light glowing from the windows at dusk",
+      "title": "The Shelter",
+      "description": "Finding refuge and an unexpected ally before nightfall.",
+      "page_range": "9-12",
+      "url": "Articoli/01_articolo/01_articolo.html",
+      "text": "Just as the sky turned deep indigo, a faint amber glow appeared between the pines."
+    },
+    {
+      "chapter_number": 4,
+      "title": "Article 04",
+      "description": "Article subtitle to be added.",
+      "page_range": "13-16",
+      "url": "Articoli/01_articolo/01_articolo.html"
+    },
+    {
+      "chapter_number": 5,
+      "title": "Article 05",
+      "description": "Article subtitle to be added.",
+      "page_range": "17-20",
+      "url": "Articoli/01_articolo/01_articolo.html"
+    },
+    {
+      "chapter_number": 6,
+      "title": "Article 06",
+      "description": "Article subtitle to be added.",
+      "page_range": "21-24",
+      "url": "Articoli/01_articolo/01_articolo.html"
+    },
+    {
+      "chapter_number": 7,
+      "title": "Article 07",
+      "description": "Article subtitle to be added.",
+      "page_range": "25-28",
+      "url": "Articoli/01_articolo/01_articolo.html"
+    },
+    {
+      "chapter_number": 8,
+      "title": "Article 08",
+      "description": "Article subtitle to be added.",
+      "page_range": "29-32",
+      "url": "Articoli/01_articolo/01_articolo.html"
+    },
+    {
+      "chapter_number": 9,
+      "title": "Article 09",
+      "description": "Article subtitle to be added.",
+      "page_range": "33-36",
+      "url": "Articoli/01_articolo/01_articolo.html"
+    },
+    {
+      "chapter_number": 10,
+      "title": "Article 10",
+      "description": "Article subtitle to be added.",
+      "page_range": "37-40",
+      "url": "Articoli/01_articolo/01_articolo.html"
+    },
+    {
+      "chapter_number": 11,
+      "title": "Article 11",
+      "description": "Article subtitle to be added.",
+      "page_range": "41-44",
+      "url": "Articoli/01_articolo/01_articolo.html"
+    },
+    {
+      "chapter_number": 12,
+      "title": "Article 12",
+      "description": "Article subtitle to be added.",
+      "page_range": "45-48",
+      "url": "Articoli/01_articolo/01_articolo.html"
+    },
+    {
+      "chapter_number": 13,
+      "title": "Article 13",
+      "description": "Article subtitle to be added.",
+      "page_range": "49-52",
+      "url": "Articoli/01_articolo/01_articolo.html"
+    },
+    {
+      "chapter_number": 14,
+      "title": "Article 14",
+      "description": "Article subtitle to be added.",
+      "page_range": "53-56",
+      "url": "Articoli/01_articolo/01_articolo.html"
+    }
+  ]
+}
