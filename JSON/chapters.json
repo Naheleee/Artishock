@@ -70,13 +70,13 @@
       "text": "...",
       "students": [
         {
-          "name": "Nome Cognome"
+          "name": "Alissa Bionda"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Sophie Jean-Richard"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Djordja Krsteva"
         }
       ]
     },
@@ -84,20 +84,20 @@
       "chapter_number": 5,
       "img": "images/chapter-5.jpg",
       "alt": "...",
-      "title": "L'età del buio",
+      "title": "The age of darkness",
       "description": "Article subtitle to be added.",
       "page_range": "17-20",
-      "url": "Articoli/05_articolo/L'età_del_buio.html",
+      "url": "Articoli/05_articolo/The_age_of_darkness.html",
       "text": "...",
       "students": [
         {
-          "name": "Nome Cognome"
+          "name": "Tuana Aktas"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Carla De Gennaro"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Allegra Del Rosso"
         }
       ]
     },
@@ -105,10 +105,10 @@
       "chapter_number": 6,
       "img": "images/chapter-6.jpg",
       "alt": "...",
-      "title": "Ho paura di bambi",
+      "title": "I'm afraid of Bambi",
       "description": "Article subtitle to be added.",
       "page_range": "21-24",
-      "url": "Articoli/06_articolo/Ho_paura_di_bambi.html",
+      "url": "Articoli/06_articolo/Im_afraid_of_bambi.html",
       "text": "...",
       "students": [
         {
@@ -126,20 +126,20 @@
       "chapter_number": 7,
       "img": "images/chapter-7.jpg",
       "alt": "...",
-      "title": "Punti di luce",
+      "title": "Points of light",
       "description": "Article subtitle to be added.",
       "page_range": "25-28",
-      "url": "Articoli/07_articolo/Punti_di_luce.html",
+      "url": "Articoli/07_articolo/Points_of_light.html",
       "text": "...",
       "students": [
         {
-          "name": "Nome Cognome"
+          "name": "Nahele Belli"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Olivia Benedetti"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Daniele Falcone"
         }
       ]
     },
@@ -154,13 +154,13 @@
       "text": "...",
       "students": [
         {
-          "name": "Nome Cognome"
+          "name": "Michelle Chicherio"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Gabriel Borges"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Laura Pantani"
         }
       ]
     },
@@ -168,10 +168,10 @@
       "chapter_number": 9,
       "img": "images/chapter-9.jpg",
       "alt": "...",
-      "title": "Io non ho paura del buio",
+      "title": "I am not afraid of the dark",
       "description": "Article subtitle to be added.",
       "page_range": "33-36",
-      "url": "Articoli/09_articolo/Io_non_ho_paura_del_buio.html",
+      "url": "Articoli/09_articolo/I_am_not_afraid_of_the_dark.html",
       "text": "...",
       "students": [
         {
@@ -189,20 +189,17 @@
       "chapter_number": 10,
       "img": "images/chapter-10.jpg",
       "alt": "...",
-      "title": "Chi ha spento il buio",
+      "title": "Who turned off the darkness",
       "description": "Article subtitle to be added.",
       "page_range": "37-40",
-      "url": "Articoli/10_articolo/Chi_ha_spendo_il_buio.html",
+      "url": "Articoli/10_articolo/Who_turned_off_the_darkness.html",
       "text": "...",
       "students": [
         {
-          "name": "Nome Cognome"
+          "name": "Greta Lopopolo"
         },
         {
-          "name": "Nome Cognome"
-        },
-        {
-          "name": "Nome Cognome"
+          "name": "Emma Massarotti"
         }
       ]
     },
@@ -210,20 +207,20 @@
       "chapter_number": 11,
       "img": "images/chapter-11.jpg",
       "alt": "...",
-      "title": "I colori della guerra",
+      "title": "The colors of war",
       "description": "Article subtitle to be added.",
       "page_range": "41-44",
-      "url": "Articoli/11_articolo/I_colori_della_guerra.html",
+      "url": "Articoli/11_articolo/The_colors_of_war.html",
       "text": "...",
       "students": [
         {
-          "name": "Nome Cognome"
+          "name": "Martina Zemp"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Luca Mazzola"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Melissa Broggini"
         }
       ]
     },
@@ -252,20 +249,23 @@
       "chapter_number": 13,
       "img": "images/chapter-13.jpg",
       "alt": "...",
-      "title": "In che senso?",
+      "title": "In what sense?",
       "description": "Article subtitle to be added.",
       "page_range": "49-52",
-      "url": "Articoli/13_articolo/In_che_senso.html",
+      "url": "Articoli/13_articolo/In_what_sense.html",
       "text": "...",
       "students": [
         {
-          "name": "Nome Cognome"
+          "name": "Alice Baggi"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Claudio Ceppi"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Martina Zemp"
+        },
+        {
+          "name": "Lorenzo Hess"
         }
       ]
     },
@@ -273,20 +273,20 @@
       "chapter_number": 14,
       "img": "images/chapter-14.jpg",
       "alt": "...",
-      "title": "Al buio",
+      "title": "In the dark",
       "description": "Article subtitle to be added.",
       "page_range": "53-56",
-      "url": "Articoli/14_articolo/Al_buio.html",
+      "url": "Articoli/14_articolo/In_the_dark.html",
       "text": "...",
       "students": [
         {
-          "name": "Nome Cognome"
+          "name": "Luca Mazzola"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Deborah Salmina"
         },
         {
-          "name": "Nome Cognome"
+          "name": "Sofia Riberio"
         }
       ]
     }

@@ -121,7 +121,7 @@ main {
     gap: 12px;
     height: 14rem;
     min-width: 0;
-    padding: 16px;
+    padding: 10px;
     box-sizing: border-box;
     overflow: hidden;
     background-color: var(--article-card-grey);
