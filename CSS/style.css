@@ -98,6 +98,12 @@ main {
     background-color: var(--color-black);
 }
 
+@media (min-width: 1000px) {
+    .section2 {
+        min-height: auto;
+    }
+}
+
 .article-cards {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -182,7 +188,7 @@ main {
 
 .article-card:hover h3:first-of-type,
 .article-card:focus-visible h3:first-of-type {
-    transition-delay: 300ms;
+    transition-delay: 200ms;
 }
 
 .article-card:focus-visible {
@@ -194,11 +200,13 @@ main {
     font-family: 'Ronzino-Regular', sans-serif;
     font-size: clamp(0.5rem, 5vw, 1rem);
     font-weight: normal;
+    color: var(--color-white);
     letter-spacing: 0;
     line-height: 1.1;
     margin: 0;
     padding: 0;
-    transition-delay: 300ms;
+    transition: color 100ms ease;
+    transition-delay: 0ms;
 }
 
 .article-card-pages {
