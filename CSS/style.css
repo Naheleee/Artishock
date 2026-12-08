@@ -703,6 +703,125 @@ ul.nav {
     );
 }
 
+.editions-list {
+    grid-column: span 7;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-auto-rows: min-content;
+    align-content: start;
+    min-width: 0;
+    height: calc(100vh - 60px);
+    overflow: auto;
+    scrollbar-width: none;
+}
+
+.editions-list::-webkit-scrollbar {
+    display: none;
+}
+
+.editions-list table,
+.editions-list colgroup,
+.editions-list col,
+.editions-list thead,
+.editions-list tbody {
+    display: contents;
+}
+
+.editions-list tr {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    border-bottom: 1px solid #303030;
+}
+
+.editions-list thead tr {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-bottom: 10px;
+}
+
+.editions-list table {
+    width: 100%;
+    min-width: 550px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    color: var(--color-grey);
+    font: 500 clamp(16px, 2vw, 28px)/1.2 'InterVariable', Arial, sans-serif;
+}
+
+.editions-list th {
+    padding: 0;
+    color: var(--color-white);
+    font: 400 12px/1.2 Arial, sans-serif;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.editions-list td {
+    padding: 0;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.edition-select {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.edition-select:focus-visible {
+    outline: 1px solid currentColor;
+}
+
+.editions-list tr > :nth-child(1) { grid-column: 1; }
+.editions-list tr > :nth-child(2) { grid-column: 2 / span 2; }
+.editions-list tr > :nth-child(3) { grid-column: 4; }
+.editions-list tr > :nth-child(4) { grid-column: 5; }
+.editions-list tr > :nth-child(5) { grid-column: 6; }
+.editions-list tr > :nth-child(6) { grid-column: 7; }
+
+.editions-list .selected {
+    color: var(--color-white);
+}
+
+.editions-list tbody tr {
+    cursor: pointer;
+}
+
+.editions-list tbody tr:hover {
+    color: var(--color-white);
+}
+
+.editions-image {
+    grid-column: span 5;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: calc(100vh - 60px);
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.editions-image figcaption {
+    padding-bottom: 10px;
+    color: var(--color-white);
+    font: 400 12px/1.2 Arial, sans-serif;
+}
+
+.editions-image img {
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    object-fit: contain;
+    object-position: top;
+}
 
 
 
@@ -755,10 +874,27 @@ ul.nav {
         padding: 20px;
     }
 
+    .section3 {
+        height: auto;
+    }
+
+    .editions-list {
+        grid-column: span 6;
+        height: min(60vh, 32rem);
+    }
+
+    .editions-image {
+        grid-column: span 6;
+        height: min(75vh, 42rem);
+        padding: 12px 0 0;
+        border-top: 1px solid var(--color-white);
+        border-left: 0;
+    }
+
     .columns {
         inset: 20px;
         grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 12px;
+        gap: 10px;
     }
 
     .columns span:nth-child(n + 7) {
@@ -825,9 +961,62 @@ ul.nav {
     .gradient-symbol2 {
         grid-column: 4 / span 3;
     }
+
+    .editions-list tr > :nth-child(2) { grid-column: 2; }
+    .editions-list tr > :nth-child(3) { grid-column: 3; }
+    .editions-list tr > :nth-child(4) { grid-column: 4; }
+    .editions-list tr > :nth-child(5) { grid-column: 5; }
+    .editions-list tr > :nth-child(6) { grid-column: 6; }
 }
 
 @media (max-width: 599px) {
+    .editions-list {
+        display: block;
+    }
+
+    .editions-list table {
+        display: table;
+    }
+
+    .editions-list colgroup {
+        display: table-column-group;
+    }
+
+    .editions-list col {
+        display: table-column;
+    }
+
+    .editions-list thead {
+        display: table-header-group;
+    }
+
+    .editions-list tbody {
+        display: table-row-group;
+    }
+
+    .editions-list tr {
+        display: table-row;
+        border-bottom: 0;
+    }
+
+    .editions-list th,
+    .editions-list td {
+        display: table-cell;
+        grid-column: auto;
+    }
+
+    .editions-list th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--color-black);
+        border-bottom: 1px solid var(--color-white);
+    }
+
+    .editions-list td {
+        border-bottom: 1px solid #303030;
+    }
+
     .article-cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;

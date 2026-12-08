@@ -2,6 +2,27 @@ const navLinks = document.querySelectorAll(".nav-link");
 const sections = document.querySelectorAll(".sections");
 const gradientSymbols = document.querySelectorAll(".gradient-symbol1, .gradient-symbol2");
 const articleCards = document.querySelector(".article-cards");
+const editionsList = document.querySelector(".editions-list");
+const editionImage = document.querySelector(".editions-image img");
+
+if (editionsList && editionImage) {
+    editionsList.addEventListener("click", (event) => {
+        const row = event.target.closest("tbody tr");
+        if (!row) return;
+
+        editionsList.querySelectorAll("tbody tr").forEach((edition) => {
+            const selected = edition === row;
+            edition.classList.toggle("selected", selected);
+            edition.querySelector(".edition-select").setAttribute("aria-pressed", selected);
+        });
+
+        const cover = row.dataset.cover;
+        if (cover) {
+            editionImage.src = `Edizioni_passate/${cover}.png`;
+            editionImage.alt = `Cover of edition ${row.cells[0].textContent.trim()}`;
+        }
+    });
+}
 
 if (articleCards) {
     fetch("JSON/chapters.json")
