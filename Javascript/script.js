@@ -6,6 +6,14 @@ const editionsList = document.querySelector(".editions-list");
 const editionImage = document.querySelector(".editions-image img");
 
 if (editionsList && editionImage) {
+    editionsList.querySelectorAll(".edition-select").forEach((button) => {
+        const arrow = document.createElement("span");
+        arrow.className = "interlocalarrow edition-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "→";
+        button.closest("tr").lastElementChild.append(arrow);
+    });
+
     editionsList.addEventListener("click", (event) => {
         const row = event.target.closest("tbody tr");
         if (!row) return;

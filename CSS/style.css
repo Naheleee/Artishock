@@ -739,6 +739,7 @@ ul.nav {
     top: 0;
     z-index: 2;
     padding-bottom: 10px;
+    font-size: clamp(0.5rem, 5vw, 1rem);
 }
 
 .editions-list table {
@@ -747,13 +748,13 @@ ul.nav {
     border-collapse: collapse;
     table-layout: fixed;
     color: var(--color-grey);
-    font: 500 clamp(16px, 2vw, 28px)/1.2 'InterVariable', Arial, sans-serif;
+    font: 500 clamp(14px, 2vw, 26px)/1.2 'InterVariable';
 }
 
 .editions-list th {
     padding: 0;
     color: var(--color-white);
-    font: 400 12px/1.2 Arial, sans-serif;
+    font: 400 clamp(0.5rem, 5vw, 1rem)/1.2 Arial, sans-serif;
     text-align: left;
     white-space: nowrap;
 }
@@ -776,6 +777,55 @@ ul.nav {
     cursor: pointer;
 }
 
+.editions-list tbody td:last-child {
+    display: flex;
+    align-items: center;
+}
+
+.edition-arrow {
+    margin: 0 0 0 auto;
+    opacity: 0;
+    transition: rotate 0.2s ease-in-out;
+}
+
+/* Change an edition's hover color by editing its value here. */
+.editions-list tbody tr[data-edition="AS27"] { --edition-hover-color: #ff3eb5; }
+.editions-list tbody tr[data-edition="SE26"] { --edition-hover-color: #FB1E7F; }
+.editions-list tbody tr[data-edition="SE25"] { --edition-hover-color: #FFF900; }
+.editions-list tbody tr[data-edition="AC20"] { --edition-hover-color: #9E9E9D; }
+.editions-list tbody tr[data-edition="AC19"] { --edition-hover-color: #9E9E9D; }
+.editions-list tbody tr[data-edition="AC18"] { --edition-hover-color: #9E9E9D; }
+.editions-list tbody tr[data-edition="AC17"] { --edition-hover-color: #644F99; }
+.editions-list tbody tr[data-edition="AC16"] { --edition-hover-color: #DD0E28; }
+.editions-list tbody tr[data-edition="AC15"] { --edition-hover-color: #F8710D; }
+.editions-list tbody tr[data-edition="AC14"] { --edition-hover-color: #FFEA21; }
+.editions-list tbody tr[data-edition="AC13"] { --edition-hover-color: #FF0000; }
+.editions-list tbody tr[data-edition="AC12"] { --edition-hover-color: #0B77CF; }
+.editions-list tbody tr[data-edition="AC11"] { --edition-hover-color: #EB6A0F; }
+.editions-list tbody tr[data-edition="AC10"] { --edition-hover-color: #9E9E9D; }
+.editions-list tbody tr[data-edition="AC09"] { --edition-hover-color: #587BCF; }
+.editions-list tbody tr[data-edition="AC08"] { --edition-hover-color: #2C6A60; }
+.editions-list tbody tr[data-edition="AC07"] { --edition-hover-color: #72AFB3; }
+.editions-list tbody tr[data-edition="AC06"] { --edition-hover-color: #2E4AE7; }
+.editions-list tbody tr[data-edition="AC05"] { --edition-hover-color: #EA594F; }
+.editions-list tbody tr[data-edition="AC02"] { --edition-hover-color: #2296E7; }
+.editions-list tbody tr[data-edition="AC01"] { --edition-hover-color: #F2BFB4; }
+.editions-list tbody tr[data-edition="AC00"] { --edition-hover-color: #E2DC86; }
+
+.editions-list tbody tr:hover .edition-arrow,
+.editions-list tbody tr:focus-within .edition-arrow {
+    opacity: 1;
+    background-color: var(--edition-hover-color, var(--color-pink));
+    color: var(--color-black);
+}
+
+.editions-list tbody tr.selected .edition-arrow {
+    opacity: 1;
+    background-color: var(--color-white);
+    color: var(--color-black);
+    rotate: 0deg;
+}
+
 .edition-select:focus-visible {
     outline: 1px solid currentColor;
 }
@@ -795,8 +845,9 @@ ul.nav {
     cursor: pointer;
 }
 
-.editions-list tbody tr:hover {
-    color: var(--color-white);
+.editions-list tbody tr:hover,
+.editions-list tbody tr:focus-within {
+    color: var(--edition-hover-color, var(--color-pink));
 }
 
 .editions-image {
@@ -812,7 +863,7 @@ ul.nav {
 .editions-image figcaption {
     padding-bottom: 10px;
     color: var(--color-white);
-    font: 400 12px/1.2 Arial, sans-serif;
+    font: 400 clamp(0.5rem, 5vw, 1rem) / 1.2 Arial, sans-serif;
 }
 
 .editions-image img {
@@ -821,6 +872,7 @@ ul.nav {
     flex: 1;
     object-fit: contain;
     object-position: top;
+    z-index: 100;
 }
 
 
@@ -1015,6 +1067,10 @@ ul.nav {
 
     .editions-list td {
         border-bottom: 1px solid #303030;
+    }
+
+    .editions-list tbody td:last-child {
+        display: flex;
     }
 
     .article-cards {
