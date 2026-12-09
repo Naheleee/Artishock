@@ -1153,11 +1153,6 @@ ul.nav {
 }
 
 @media (max-width: 599px) {
-    .section3 {
-        height: 100vh;
-        grid-template-rows: auto minmax(0, 1fr);
-    }
-
     .editions-image {
         grid-row: 1;
         height: auto;
@@ -1175,8 +1170,9 @@ ul.nav {
     .editions-list {
         grid-row: 2;
         display: block;
-        height: 100%;
+        height: auto;
         min-height: 0;
+        overflow: visible;
     }
 
     .editions-list table {
