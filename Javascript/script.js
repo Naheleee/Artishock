@@ -33,6 +33,13 @@ if (editionsList && editionImage) {
 }
 
 if (articleCards) {
+    const articleCardSubtitles = new Map(
+        Array.from(articleCards.querySelectorAll("template[data-chapter-number]"), (template) => [
+            Number(template.dataset.chapterNumber),
+            template.content.textContent.trim()
+        ])
+    );
+
     fetch("JSON/chapters.json")
         .then((response) => {
             if (!response.ok) {
@@ -55,7 +62,7 @@ if (articleCards) {
 
                 const subtitle = document.createElement("p");
                 subtitle.className = "article-card-subtitle";
-                subtitle.textContent = chapter.description;
+                subtitle.textContent = articleCardSubtitles.get(chapter.chapter_number) || chapter.description;
 
                 const pages = document.createElement("h3");
                 pages.className = "article-card-pages";

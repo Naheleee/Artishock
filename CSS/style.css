@@ -411,6 +411,11 @@ h3 {
     padding: 0;
 }
 
+.introduzione,
+.descrizionemagazine {
+    cursor: default;
+}
+
 ul.nav {
     position: fixed;
     z-index: 1000;
@@ -757,6 +762,7 @@ ul.nav {
     font: 400 clamp(0.5rem, 5vw, 1rem)/1.2 Arial, sans-serif;
     text-align: left;
     white-space: nowrap;
+    cursor: default;
 }
 
 .editions-list td {
@@ -864,6 +870,7 @@ ul.nav {
     padding-bottom: 10px;
     color: var(--color-white);
     font: 400 clamp(0.5rem, 5vw, 1rem) / 1.2 Arial, sans-serif;
+    cursor: default;
 }
 
 .editions-image img {
