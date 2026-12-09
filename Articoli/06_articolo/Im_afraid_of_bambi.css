@@ -231,9 +231,9 @@ h2.titolo {
     padding: 0;
 }
 
-p.testo-ita {
+p.sottotitolo {
     font-family: 'Ronzino-Regular', sans-serif;
-    font-size: clamp(0.5rem, 5vw, 1rem);
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
     font-weight: normal;
     letter-spacing: 0;
     line-height: 1.1;
@@ -242,7 +242,7 @@ p.testo-ita {
     padding: 0;
 }
 
-p.testo-ing {
+p.testo {
     font-family: 'Ronzino-Regular', sans-serif;
     font-size: clamp(0.5rem, 5vw, 1rem);
     font-weight: normal;
@@ -456,11 +456,11 @@ p.testo-ing {
         grid-column: span 12;
     }
 
-    p.testo-ita {
+    p.sottotitolo {
         grid-column: span 12;
     }
 
-    p.testo-ing {
+    p.testo {
         grid-column: span 12;
     }
 
