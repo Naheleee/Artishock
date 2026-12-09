@@ -221,14 +221,49 @@ main {
 
 
 
+.visit-image {
+    position: relative;
+    grid-column: span 12;
+    align-self: start;
+    min-width: 0;
+    z-index: 2;
+}
+
 img.immaginearticolo {
+    display: block;
     width: 100%;
     aspect-ratio: 3/1;
     object-fit: cover;
     object-position: center;
-    grid-column: span 12;
-    z-index: 2;
     background-color: var(--color-grey);
+}
+
+.visit-badge {
+    position: absolute;
+    top: 105%;
+    left: 80%;
+    z-index: 3;
+    display: grid;
+    width: clamp(5rem, 8vw, 7rem);
+    aspect-ratio: 1;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background-color: var(--color-pink);
+    color: var(--color-white);
+    font-family: 'Ronzino-Medium', sans-serif;
+    font-size: clamp(1rem, 1.5vw, 2rem);
+    line-height: 1;
+    text-align: center;
+    rotate: 20deg;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease-in-out;
+}
+
+.visit-badge:hover,
+.visit-badge:focus-visible {
+    color: var(--color-black);
 }
 
 h2.titolo {
