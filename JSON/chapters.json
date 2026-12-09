@@ -1,15 +1,14 @@
 {
   "chapters": [{
       "chapter_number": 1,
-      "img": "images/chapter-1.jpg",
-      "alt": "A sunrise over a quiet mountain valley",
+      "img": "...",
+      "alt": "...",
       "title": "While others sleep",
-      "description": "An introduction to the journey and the setting of the story.",
-      "page_range": "1-4",
+      "description": "What happens at night, when almost the whole world is asleep? Andrea Ravo Mattoni, Stella Unicorn, and Sebastian Ordas tell us.",
+      "page_range": "...",
       "url": "Articoli/01_articolo/While_others_sleep.html",
-      "text": "The morning mist lingered over the valley as the first light of dawn broke across the peaks.",
-      "students": [
-        {
+      "text": "There are people who, by necessity, passion, or duty, carry out specific types of work at night. To explore this world, we interviewed a street artist, a drag queen, and a print technologist—individuals and personalities who have worked, or continue to work, during the night hours. Through their experiences, a new reality emerges—one that often remains hidden from the eyes of those who are asleep at that time. Three distinct perspectives offer a glimpse into what it means to live and work when the rest of the world comes to a standstill.",
+      "students": [{
           "name": "Carla De Gennaro"
         },
         {
@@ -19,57 +18,31 @@
     },
     {
       "chapter_number": 2,
-      "img": "images/chapter-2.jpg",
-      "alt": "A winding stone path through a dense forest",
-      "title": "Into the Woods",
-      "description": "The protagonist steps onto the ancient trail and faces the first challenge.",
-      "page_range": "5-8",
+      "img": "...",
+      "alt": "...",
+      "title": "In the dark we discover we’re relevant",
+      "description": "Lucille Tenazas is a Filipino-American graphic designer, educator and former AIGA president whose work brings together cultures, experiences and disciplines. She sees design as a continuous journey of discovery and connection.",
+      "page_range": "...",
       "url": "Articoli/02_articolo/Into_the_Woods.html",
-      "text": "Every step deeper into the forest brought a new silence, broken only by the crunch of leaves underfoot.",
-      "students": [
-        {
-          "name": "Nome Cognome"
+      "text": "For Lucille, design is a process of collecting experiences, ideas and cultural influences, bringing together seemingly unrelated elements to create something meaningful. Shaped by a life across different countries and cultures, her approach reflects the idea of the designer as a cultural nomad: someone who observes, adapts and connects with different contexts. As both a designer and educator, she believes that design goes beyond producing visual outcomes; it is about thinking, questioning and building relationships. In an era increasingly shaped by artificial intelligence, she argues that intuition, curiosity and human sensitivity remain essential. Technology may change the tools, but the ability to think, observe and create meaningful connections is what keeps design alive.",
+      "students": [{
+          "name": "Giada Balinzo"
         },
         {
-          "name": "Nome Cognome"
-        },
-        {
-          "name": "Nome Cognome"
+          "name": "Simone Maghetti"
         }
       ]
     },
     {
       "chapter_number": 3,
-      "img": "images/chapter-3.jpg",
-      "alt": "A wooden cabin with warm light glowing from the windows at dusk",
-      "title": "The Shelter",
-      "description": "Finding refuge and an unexpected ally before nightfall.",
-      "page_range": "9-12",
-      "url": "Articoli/03_articolo/The_shelter.html",
-      "text": "Just as the sky turned deep indigo, a faint amber glow appeared between the pines.",
-      "students": [
-        {
-          "name": "Nome Cognome"
-        },
-        {
-          "name": "Nome Cognome"
-        },
-        {
-          "name": "Nome Cognome"
-        }
-      ]
-    },
-    {
-      "chapter_number": 4,
-      "img": "images/chapter-4.jpg",
+      "img": "...",
       "alt": "...",
       "title": "Click!",
-      "description": "Article subtitle to be added.",
-      "page_range": "13-16",
+      "description": "And everything changes.An experimental project exploring how typography and darkness shape our perception of reality.",
+      "page_range": "...",
       "url": "Articoli/04_articolo/Click!.html",
-      "text": "...",
-      "students": [
-        {
+      "text": "When the lights go out, the mind begins to fill the voids with shadows and suggestions. This project explores the power of expressive typography and imagery as narrative tools: letters hide and come to life on the page, reinforced by the visual component to convey the disorientation and emotional tension caused by darkness. An experimental journey between form and word that investigates how fragile our perception of reality is when it is deprived of its points of reference.",
+      "students": [{
           "name": "Alissa Bionda"
         },
         {
@@ -80,17 +53,36 @@
         }
       ]
     },
+     {
+      "chapter_number": 4,
+      "img": "...",
+      "alt": "...",
+      "title": "Childhood Up in Smoke",
+      "description": "Through the memories of her father, who worked as a chimney sweep in his youth, Carla Rezzonico-Berri retraces the harsh reality of children forced by poverty to leave their homes in the valleys of Ticino.",
+      "page_range": "...",
+      "url": "Articoli/04_articolo/Childhood_Up_in_Smoke.html",
+      "text": "At the age of fourteen or fifteen, Carla Rezzonico-Berri’s father left his home in Vogorno to work as a chimney sweep. Through his recollections of hunger, cold, suffocating darkness and months spent away from home, the interview retraces the experiences of generations of children whose lives were shaped by poverty and necessity. Combining family memories with historical research, Carla recalls her father’s resilience, the hardships he endured and the secret jargon he passed down to his family. His story becomes a reflection on a childhood denied, the importance of preserving collective memory and the exploitation of children that persists to this day.",
+      "students": [{
+          "name": "Gregorio Riva"
+        },
+        {
+          "name": "Yanis Calí"
+        },
+        {
+          "name": "Riccardo Vosti"
+        }
+      ]
+    },
     {
       "chapter_number": 5,
-      "img": "images/chapter-5.jpg",
+      "img": "...",
       "alt": "...",
       "title": "The age of darkness",
       "description": "Article subtitle to be added.",
       "page_range": "17-20",
       "url": "Articoli/05_articolo/The_age_of_darkness.html",
       "text": "...",
-      "students": [
-        {
+      "students": [{
           "name": "Tuana Aktas"
         },
         {
@@ -103,15 +95,14 @@
     },
     {
       "chapter_number": 6,
-      "img": "images/chapter-6.jpg",
+      "img": "...",
       "alt": "...",
       "title": "I'm afraid of Bambi",
       "description": "Article subtitle to be added.",
       "page_range": "21-24",
       "url": "Articoli/06_articolo/Im_afraid_of_bambi.html",
       "text": "...",
-      "students": [
-        {
+      "students": [{
           "name": "Lara Previtali"
         },
         {
@@ -121,15 +112,14 @@
     },
     {
       "chapter_number": 7,
-      "img": "images/chapter-7.jpg",
+      "img": "...",
       "alt": "...",
       "title": "Points of light",
       "description": "Article subtitle to be added.",
       "page_range": "25-28",
       "url": "Articoli/07_articolo/Points_of_light.html",
       "text": "...",
-      "students": [
-        {
+      "students": [{
           "name": "Nahele Belli"
         },
         {
@@ -142,15 +132,14 @@
     },
     {
       "chapter_number": 8,
-      "img": "images/chapter-8.jpg",
+      "img": "...",
       "alt": "...",
       "title": "Lux Sum",
       "description": "Article subtitle to be added.",
       "page_range": "29-32",
       "url": "Articoli/08_articolo/Lux_sum.html",
       "text": "...",
-      "students": [
-        {
+      "students": [{
           "name": "Michelle Chicherio"
         },
         {
@@ -163,15 +152,14 @@
     },
     {
       "chapter_number": 9,
-      "img": "images/chapter-9.jpg",
+      "img": "...",
       "alt": "...",
       "title": "I'm not afraid of the dark",
       "description": "Article subtitle to be added.",
       "page_range": "33-36",
       "url": "Articoli/09_articolo/Im_not_afraid_of_the_dark.html",
       "text": "...",
-      "students": [
-        {
+      "students": [{
           "name": "Giada Balinzo"
         },
         {
@@ -181,15 +169,14 @@
     },
     {
       "chapter_number": 10,
-      "img": "images/chapter-10.jpg",
+      "img": "...",
       "alt": "...",
       "title": "Who turned off the darkness",
       "description": "Article subtitle to be added.",
       "page_range": "37-40",
       "url": "Articoli/10_articolo/Who_turned_off_the_darkness.html",
       "text": "...",
-      "students": [
-        {
+      "students": [{
           "name": "Greta Lopopolo"
         },
         {
@@ -199,15 +186,14 @@
     },
     {
       "chapter_number": 11,
-      "img": "images/chapter-11.jpg",
+      "img": "...",
       "alt": "...",
       "title": "The colors of war",
       "description": "Article subtitle to be added.",
       "page_range": "41-44",
       "url": "Articoli/11_articolo/The_colors_of_war.html",
       "text": "...",
-      "students": [
-        {
+      "students": [{
           "name": "Martina Zemp"
         },
         {
@@ -220,15 +206,14 @@
     },
     {
       "chapter_number": 12,
-      "img": "images/chapter-12.jpg",
+      "img": "...",
       "alt": "...",
       "title": "The art of looking twice",
       "description": "Article subtitle to be added.",
       "page_range": "45-48",
       "url": "Articoli/12_articolo/The_art_of_looking_twice.html",
       "text": "...",
-      "students": [
-        {
+      "students": [{
           "name": "Giada Balinzo"
         },
         {
@@ -238,15 +223,14 @@
     },
     {
       "chapter_number": 13,
-      "img": "images/chapter-13.jpg",
+      "img": "...",
       "alt": "...",
       "title": "In what sense?",
       "description": "Article subtitle to be added.",
       "page_range": "49-52",
       "url": "Articoli/13_articolo/In_what_sense.html",
       "text": "...",
-      "students": [
-        {
+      "students": [{
           "name": "Alice Baggi"
         },
         {
@@ -262,15 +246,14 @@
     },
     {
       "chapter_number": 14,
-      "img": "images/chapter-14.jpg",
+      "img": "...",
       "alt": "...",
       "title": "In the dark",
       "description": "Article subtitle to be added.",
       "page_range": "53-56",
       "url": "Articoli/14_articolo/In_the_dark.html",
       "text": "...",
-      "students": [
-        {
+      "students": [{
           "name": "Luca Mazzola"
         },
         {
