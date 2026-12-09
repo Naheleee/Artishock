@@ -43,6 +43,11 @@ document.body.append(transitionOverlay);
 let isTransitioning = false;
 let chapterData = null;
 const pointsIntroPlayedKey = "artishock.points-of-light-intro-played";
+const navigationEntry = window.performance.getEntriesByType("navigation")[0];
+
+if (navigationEntry && navigationEntry.type === "reload") {
+    window.sessionStorage.removeItem(pointsIntroPlayedKey);
+}
 
 const wait = (milliseconds) => new Promise((resolve) => {
     window.setTimeout(resolve, milliseconds);

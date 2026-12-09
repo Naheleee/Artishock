@@ -1,3 +1,10 @@
+const pointsIntroPlayedKey = "artishock.points-of-light-intro-played";
+const navigationEntry = window.performance.getEntriesByType("navigation")[0];
+
+if (navigationEntry && navigationEntry.type === "reload") {
+    window.sessionStorage.removeItem(pointsIntroPlayedKey);
+}
+
 const navLinks = document.querySelectorAll(".nav-link");
 const sections = document.querySelectorAll(".sections");
 const gradientSymbols = document.querySelectorAll(".gradient-symbol1, .gradient-symbol2");
