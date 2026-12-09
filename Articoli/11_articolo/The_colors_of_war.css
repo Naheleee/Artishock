@@ -233,7 +233,7 @@ h2.titolo {
 
 p.sottotitolo {
     font-family: 'Ronzino-Regular', sans-serif;
-    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-size: clamp(1rem, 5vw, 2rem);
     font-weight: normal;
     letter-spacing: 0;
     line-height: 1.1;
