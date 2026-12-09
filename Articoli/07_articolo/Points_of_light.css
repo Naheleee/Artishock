@@ -632,6 +632,12 @@ p.testo {
 
     .points-image {
         grid-column: span 12;
+        align-self: start;
+    }
+
+    .points-restart-badge {
+        top: 105%;
+        left: 80%;
     }
 
     h2.titolo {
@@ -664,10 +670,6 @@ p.testo {
 
     .bottom-section {
         grid-column: span 6;
-    }
-
-    .navigazione {
-        align-self: end;
     }
 
     .navbar {
