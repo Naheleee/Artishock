@@ -288,35 +288,35 @@ main {
 
 .curators-title span:hover {
     color: var(--color-pink);
-    cursor: pointer;
+    cursor: default;
 }
 
-.curator-list > span:first-child {
+.teachers-list > span:first-child {
     display: flex;
     align-items: center;
     gap: 2px;
 }
 
-.curator-list > span {
+.teachers-list > span {
     transition: all 0.2s ease-in-out;
 }
 
-.curator-list > span:first-child:hover {
+.teachers-list > span:first-child:hover {
     color: var(--color-white);
 }
 
-.curator-symbol {
+.teachers-symbol {
     width: 0.8em;
     height: 0.8em;
     object-fit: contain;
 }
 
-.curator-list > span:not(:first-child) {
+.teachers-list > span:not(:first-child) {
     display: flex;
     align-items: center;
 }
 
-.curator-list > span:not(:first-child)::before {
+.teachers-list > span:not(:first-child)::before {
     content: "";
     flex: 0 0 0;
     height: 0.8em;
@@ -327,7 +327,7 @@ main {
     transition: all 0.2s ease-in-out;
 }
 
-.curator-list > span:not(:first-child):hover::before {
+.teachers-list > span:not(:first-child):hover::before {
     flex-basis: 0.8em;
     width: 0.8em;
     margin-right: 2px;
