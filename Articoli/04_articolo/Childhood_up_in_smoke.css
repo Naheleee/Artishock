@@ -159,7 +159,7 @@ main {
     display: inline-flex;
     align-items: center;
     color: var(--color-grey);
-    font-size: clamp(0.5rem, 5vw, 1rem);
+    font-size: clamp(0.5rem, 5vw, 1.1rem);
     line-height: 1;
     text-decoration: none;
     transition: color 0.2s ease-in-out;
@@ -179,9 +179,10 @@ main {
     background-color: var(--color-grey);
     color: var(--color-black);
     display: inline-flex;
-    width: 1em;
-    height: 1em;
-    padding: 0.1em;
+    box-sizing: border-box;
+    width: 1.2em;
+    height: 1.2em;
+    padding: 0;
     margin-right: 0.2em;
     align-items: center;
     justify-content: center;
@@ -189,13 +190,24 @@ main {
     font-family: 'InterVariable', sans-serif;
     font-size: 1.3rem;
     font-weight: 700;
-    line-height: 0.1;
+    line-height: 1;
     text-decoration: none;
     font-feature-settings: 'calt'1, 'liga'1;
     letter-spacing: normal;
     font-variant-ligatures: contextual common-ligatures;
     border-radius: 50%;
     transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+}
+
+.back-home .interlocalarrow svg {
+    display: block;
+    width: 0.9em;
+    height: 0.9em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .back-home:hover .interlocalarrow {
