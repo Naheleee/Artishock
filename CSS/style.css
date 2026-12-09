@@ -1056,8 +1056,7 @@ ul.nav {
     .editions-image {
         grid-column: span 6;
         height: min(75vh, 42rem);
-        padding: 12px 0 0;
-        border-top: 1px solid var(--color-white);
+        padding: 0;
         border-left: 0;
     }
 
@@ -1154,61 +1153,101 @@ ul.nav {
 }
 
 @media (max-width: 599px) {
+    .section3 {
+        height: 100vh;
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .editions-image {
+        grid-row: 1;
+        height: auto;
+        min-height: 0;
+    }
+
+    .editions-image img {
+        width: 100%;
+        height: auto;
+        max-height: none;
+        flex: 0 0 auto;
+        align-self: stretch;
+    }
+
     .editions-list {
+        grid-row: 2;
         display: block;
+        height: 100%;
+        min-height: 0;
     }
 
     .editions-list table {
-        display: table;
+        display: block;
+        width: 100%;
+        min-width: 0;
     }
 
-    .editions-list colgroup {
-        display: table-column-group;
-    }
-
+    .editions-list colgroup,
     .editions-list col {
-        display: table-column;
+        display: none;
     }
 
-    .editions-list thead {
-        display: table-header-group;
-    }
-
+    .editions-list thead,
     .editions-list tbody {
-        display: table-row-group;
+        display: block;
+    }
+
+    .editions-list tr > :nth-child(n + 4) {
+        display: none;
     }
 
     .editions-list tr {
-        display: table-row;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
         border-bottom: 0;
     }
 
     .editions-list th,
     .editions-list td {
-        display: table-cell;
-        grid-column: auto;
+        display: block;
+    }
+
+    .editions-list tr > :nth-child(1) {
+        grid-column: 1 / span 2;
+    }
+
+    .editions-list tr > :nth-child(2) {
+        grid-column: 3 / span 3;
+    }
+
+    .editions-list tr > :nth-child(3) {
+        grid-column: 6;
     }
 
     .editions-list th {
         position: sticky;
         top: 0;
         z-index: 1;
-        background: var(--color-black);
-        border-bottom: 1px solid var(--color-white);
     }
 
     .editions-image figcaption {
-        padding-bottom: 0;
-        border-bottom-width: 0.5px;
-        border-bottom-color: var(--color-white);
+        padding-bottom: 10px;
     }
 
     .editions-list td {
+        border-bottom: 0;
+    }
+
+    .editions-list tbody tr {
         border-bottom: 1px solid var(--color-darkgrey);
     }
 
     .editions-list tbody td:last-child {
         display: flex;
+    }
+
+    .editions-list thead tr > th:nth-child(n + 4),
+    .editions-list tbody tr > td:nth-child(n + 4) {
+        display: none;
     }
 
     .article-cards {
