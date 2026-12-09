@@ -153,13 +153,15 @@ window.addEventListener("popstate", async () => {
 
 async function initArticlePage() {
     const articleTitle = document.querySelector(".titolo");
+    const subtitle = document.querySelector(".sottotitolo");
+    const articleText = document.querySelector(".testo");
     const studentList = document.querySelector(".nomistudenti");
     const pageRange = document.querySelector(".paginearticolo");
     const previousButton = document.querySelector(".previous-article-btn");
     const nextButton = document.querySelector(".next-article-btn");
     const navbar = document.querySelector(".navbar");
 
-    if (!articleTitle && !studentList && !pageRange && !previousButton && !nextButton && !navbar) return;
+    if (!articleTitle && !subtitle && !articleText && !studentList && !pageRange && !previousButton && !nextButton && !navbar) return;
 
     const siteRoot = new URL("../../", document.baseURI);
     try {
@@ -176,8 +178,20 @@ async function initArticlePage() {
         if (typeof chapter.title !== "string" || !chapter.title.trim()) {
             throw new Error("Article title is missing.");
         }
+        if (typeof chapter.description !== "string" || !chapter.description.trim()) {
+            throw new Error("Article description is missing.");
+        }
+        if (typeof chapter.text !== "string" || !chapter.text.trim()) {
+            throw new Error("Article text is missing.");
+        }
         if (articleTitle) {
             articleTitle.textContent = chapter.title;
+        }
+        if (subtitle) {
+            subtitle.textContent = chapter.description;
+        }
+        if (articleText) {
+            articleText.textContent = chapter.text;
         }
         document.title = chapter.title;
 
@@ -292,7 +306,13 @@ async function initArticlePage() {
                 pageRange.textContent = chapter.page_range.replace("-", " - ");
             }
     } catch (error) {
-        console.error("Failed to load article student names.", error);
+        console.error("Failed to load article data.", error);
+        if (subtitle && !subtitle.textContent) {
+            subtitle.textContent = "Article description could not be loaded.";
+        }
+        if (articleText && !articleText.textContent) {
+            articleText.textContent = "Article text could not be loaded.";
+        }
         if (studentList) {
             const message = document.createElement("p");
             message.className = "singolonome";

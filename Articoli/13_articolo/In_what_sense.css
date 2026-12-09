@@ -195,13 +195,12 @@ main {
     letter-spacing: normal;
     font-variant-ligatures: contextual common-ligatures;
     border-radius: 50%;
-    transition: all 0.2s ease-in-out;
+    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
 }
 
 .back-home:hover .interlocalarrow {
     background-color: var(--color-pink);
     color: var(--color-black);
-    rotate: 90deg;
 }
 
 
@@ -233,7 +232,7 @@ h2.titolo {
 
 p.sottotitolo {
     font-family: 'Ronzino-Regular', sans-serif;
-    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-size: clamp(1rem, 5vw, 2rem);
     font-weight: normal;
     letter-spacing: 0;
     line-height: 1.1;
