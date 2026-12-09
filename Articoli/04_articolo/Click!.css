@@ -195,13 +195,12 @@ main {
     letter-spacing: normal;
     font-variant-ligatures: contextual common-ligatures;
     border-radius: 50%;
-    transition: all 0.2s ease-in-out;
+    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
 }
 
 .back-home:hover .interlocalarrow {
     background-color: var(--color-pink);
     color: var(--color-black);
-    rotate: 90deg;
 }
 
 
