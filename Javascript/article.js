@@ -20,8 +20,8 @@ transitionStyle.textContent = `
     .navbar span[role="link"] {
         cursor: pointer;
     }
-    .navbar span[aria-current="page"] {
-        background-color: var(--color-pink);
+    .navbar span {
+        background-color: color-mix(in srgb, var(--color-pink) var(--segment-opacity, 0%), transparent);
     }
     .navbar span[role="link"]:focus-visible {
         outline: 2px solid currentColor;
@@ -253,7 +253,19 @@ async function initArticlePage() {
                 navbar.setAttribute("role", "navigation");
                 navbar.setAttribute("aria-label", "Article pages");
 
-                navbar.querySelectorAll("span").forEach((segment, index) => {
+                const segments = navbar.querySelectorAll("span");
+                const lastSegmentIndex = segments.length - 1;
+                const gradientLength = 13;
+
+                segments.forEach((segment, index) => {
+                    const distance = Math.abs(index - chapterIndex);
+                    const opacity = lastSegmentIndex <= 0 || distance === 0
+                        ? 1
+                        : distance >= gradientLength
+                            ? 0
+                            : 0.5 * (gradientLength - distance) / (gradientLength - 1);
+                    segment.style.setProperty("--segment-opacity", `${opacity * 100}%`);
+
                     const target = data.chapters[index];
                     if (!target) {
                         segment.removeAttribute("role");
