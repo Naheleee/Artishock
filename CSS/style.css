@@ -499,7 +499,9 @@ ul.nav {
     line-height: 1;
 }
 
-.nav-link .interlocalarrow svg {
+.interlocalarrow svg,
+.arrow-detail-1 svg,
+.arrow-detail-2 svg {
     display: block;
     width: 0.9em;
     height: 0.9em;

@@ -13,6 +13,11 @@
 
 <body>
     <main>
+        <div class="points-intro" id="points-intro" aria-label="Points of light introduction">
+            <div class="points-intro-game" id="points-intro-game" aria-hidden="true"></div>
+            <p class="points-intro-error" id="points-intro-error" role="alert" hidden></p>
+            <button class="points-intro-continue" id="points-intro-continue" type="button" hidden>Continue to article</button>
+        </div>
         <img src="../../Assets/Images/crocino.png" alt="crocinosx" class="crocinosx" aria-hidden="true">
         <img src="../../Assets/Images/crocino.png" alt="crocinodx" class="crocinodx" aria-hidden="true">
 
@@ -24,7 +29,12 @@
 
         <a class="back-home" href="../../index.html#section2-articles" aria-label="Back to homepage"><span class="interlocalarrow" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 12h15M13 5l7 7-7 7"></path></svg></span>Back</a>
 
-        <img src="/Articoli/07_articolo/07a_img1.png" alt="immaginearticolo" class="immaginearticolo" aria-hidden="true">
+        <div class="points-image col-12">
+            <img src="/Articoli/07_articolo/07a_img1.png" alt="immaginearticolo" class="immaginearticolo"
+                aria-hidden="true">
+            <button class="points-restart-badge" id="points-intro-restart" type="button"
+                aria-label="Restart the Points of Light animation">Connect</button>
+        </div>
 
         <h2 class="col-12 titolo"></h2>
         <p class="col-6 sottotitolo"></p>
@@ -49,6 +59,7 @@
 
     </main>
     <script src="../../Javascript/article.js"></script>
+    <script src="../../Javascript/points-of-light-intro.js"></script>
 </body>
 
 </html>

@@ -42,10 +42,35 @@ document.body.append(transitionOverlay);
 
 let isTransitioning = false;
 let chapterData = null;
+const pointsIntroPlayedKey = "artishock.points-of-light-intro-played";
 
 const wait = (milliseconds) => new Promise((resolve) => {
     window.setTimeout(resolve, milliseconds);
 });
+
+async function waitForArticleImages(main) {
+    await Promise.all([...main.querySelectorAll("img")].map(async (image) => {
+        if (!image.complete) {
+            await new Promise((resolve) => {
+                image.addEventListener("load", resolve, { once: true });
+                image.addEventListener("error", resolve, { once: true });
+            });
+        }
+
+        if (image.naturalWidth === 0) {
+            console.error("Failed to load article image.", image.currentSrc || image.src);
+            return;
+        }
+
+        if (typeof image.decode === "function") {
+            try {
+                await image.decode();
+            } catch (error) {
+                console.error("Failed to decode article image.", error);
+            }
+        }
+    }));
+}
 
 async function loadChapterData() {
     if (chapterData) return chapterData;
@@ -94,6 +119,20 @@ async function navigateTo(target, { updateHistory = true } = {}) {
             throw new Error("Article page structure is missing.");
         }
 
+        const targetIntro = targetMain.querySelector(".points-intro");
+        if (targetIntro) {
+            const introPlayed = window.sessionStorage.getItem(pointsIntroPlayedKey) === "true";
+            if (!introPlayed || window.pointsOfLightIntroReady !== true) {
+                if (targetUrl.href === window.location.href) {
+                    window.location.reload();
+                } else {
+                    window.location.assign(targetUrl.href);
+                }
+                return;
+            }
+            targetIntro.remove();
+        }
+
         if (targetStylesheet) {
             const currentStylesheet = document.querySelector('link[rel="stylesheet"]');
             const stylesheetUrl = new URL(targetStylesheet.getAttribute("href"), targetUrl);
@@ -117,6 +156,7 @@ async function navigateTo(target, { updateHistory = true } = {}) {
             window.history.pushState({}, "", targetUrl.href);
         }
         await initArticlePage();
+        await waitForArticleImages(currentMain);
 
         requestAnimationFrame(() => {
             transitionOverlay.style.opacity = "0";

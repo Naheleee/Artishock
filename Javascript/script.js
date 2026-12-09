@@ -10,7 +10,15 @@ if (editionsList && editionImage) {
         const arrow = document.createElement("span");
         arrow.className = "interlocalarrow edition-arrow";
         arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = "→";
+
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("focusable", "false");
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M4 12h15M13 5l7 7-7 7");
+        svg.append(path);
+        arrow.append(svg);
         button.closest("tr").lastElementChild.append(arrow);
     });
 
