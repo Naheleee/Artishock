@@ -1,5 +1,15 @@
 const transitionStyle = document.createElement("style");
 transitionStyle.textContent = `
+    html,
+    body {
+        height: 100%;
+        overflow: hidden;
+    }
+    main {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+    }
     .article-page-transition {
         position: fixed;
         inset: 0;
@@ -12,6 +22,9 @@ transitionStyle.textContent = `
     html.article-page-navigation-active,
     body.article-page-navigation-active {
         overflow: hidden !important;
+    }
+    .bottom-section {
+        line-height: 1.3;
     }
     .navigazione,
     .previous-article-btn,
@@ -35,6 +48,42 @@ transitionStyle.textContent = `
     .previous-article-btn,
     .next-article-btn {
         transition: opacity 450ms ease;
+    }
+    @media (max-width: 999px) and (max-height: 700px) {
+        main {
+            gap: 4px;
+            padding: 12px;
+        }
+        img.immaginearticolo {
+            max-height: 14vh;
+        }
+        h2.titolo {
+            font-size: clamp(1.25rem, 4vh, 2rem);
+        }
+        p.sottotitolo {
+            font-size: clamp(0.75rem, 2.4vh, 1rem);
+        }
+        p.testo {
+            font-size: clamp(0.625rem, 1.9vh, 0.75rem);
+        }
+        .bottom-section {
+            font-size: clamp(0.625rem, 1.8vh, 0.75rem);
+        }
+    }
+    @media (min-width: 1000px) and (max-height: 800px) {
+        main {
+            gap: 12px;
+            padding: 20px;
+        }
+        img.immaginearticolo {
+            max-height: 40vh;
+        }
+        h2.titolo {
+            font-size: clamp(2rem, 6vh, 4rem);
+        }
+        p.sottotitolo {
+            font-size: clamp(1.25rem, 3.5vh, 2rem);
+        }
     }
 `;
 document.head.append(transitionStyle);
