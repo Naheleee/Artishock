@@ -196,6 +196,10 @@ main {
     outline-offset: 3px;
 }
 
+.article-card h3:first-of-type {
+    font-size: clamp(1.5rem, 4vw, 1.75rem);
+}
+
 .article-card-subtitle {
     font-family: 'Ronzino-Regular', sans-serif;
     font-size: clamp(0.5rem, 5vw, 1rem);
