@@ -32,14 +32,13 @@ async function loadDrawing() {
     return svg;
 }
 
-async function startDrawing(svg, orderedGroups, activeRestartButton) {
+async function startDrawing(svg, orderedGroups) {
     if (isRunning) return;
     isRunning = true;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const replaying = intro.classList.contains("is-hidden");
     const connections = svg.querySelector(".points-intro-connections");
-    activeRestartButton.hidden = true;
     window.sessionStorage.setItem(playedStorageKey, "true");
     intro.classList.remove("artwork-hidden", "is-hidden");
     connections.replaceChildren();
@@ -98,7 +97,6 @@ async function startDrawing(svg, orderedGroups, activeRestartButton) {
     await wait(500);
     intro.classList.add("is-hidden");
     await wait(reducedMotion ? 0 : 1000);
-    activeRestartButton.hidden = false;
     isRunning = false;
 }
 
@@ -154,8 +152,7 @@ async function initializeIntro() {
                 activeMain.prepend(intro);
             }
 
-            const activeRestartButton = document.querySelector("#points-intro-restart") || restartButton;
-            startDrawing(svg, orderedGroups, activeRestartButton).catch((error) => {
+            startDrawing(svg, orderedGroups).catch((error) => {
                 isRunning = false;
                 console.error("Failed to play the Points of Light intro.", error);
                 errorMessage.textContent = "The animation could not finish. Continue to the article.";
@@ -181,7 +178,6 @@ async function initializeIntro() {
         playAnimation();
     } catch (error) {
         console.error("Failed to load the Points of Light intro.", error);
-        restartButton.hidden = true;
         errorMessage.textContent = "The animation could not be loaded. Continue to the article.";
         errorMessage.hidden = false;
         continueButton.hidden = false;

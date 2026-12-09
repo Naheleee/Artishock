@@ -9,6 +9,10 @@ transitionStyle.textContent = `
         pointer-events: none;
         transition: opacity 450ms ease;
     }
+    html.article-page-navigation-active,
+    body.article-page-navigation-active {
+        overflow: hidden !important;
+    }
     .navigazione,
     .previous-article-btn,
     .next-article-btn,
@@ -103,6 +107,8 @@ async function navigateTo(target, { updateHistory = true } = {}) {
 
     transitionOverlay.style.pointerEvents = "auto";
     transitionOverlay.style.opacity = "1";
+    document.documentElement.classList.add("article-page-navigation-active");
+    document.body.classList.add("article-page-navigation-active");
 
     try {
         const [response] = await Promise.all([
@@ -168,12 +174,16 @@ async function navigateTo(target, { updateHistory = true } = {}) {
         });
         window.setTimeout(() => {
             transitionOverlay.style.pointerEvents = "none";
+            document.documentElement.classList.remove("article-page-navigation-active");
+            document.body.classList.remove("article-page-navigation-active");
             isTransitioning = false;
         }, 450);
     } catch (error) {
         console.error("Failed to navigate to article.", error);
         transitionOverlay.style.opacity = "0";
         transitionOverlay.style.pointerEvents = "none";
+        document.documentElement.classList.remove("article-page-navigation-active");
+        document.body.classList.remove("article-page-navigation-active");
         isTransitioning = false;
     }
 }
