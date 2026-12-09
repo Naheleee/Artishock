@@ -491,6 +491,25 @@ ul.nav {
     transition: all 0.2s ease-in-out;
 }
 
+.nav-link .interlocalarrow {
+    box-sizing: border-box;
+    width: 1.2em;
+    height: 1.2em;
+    padding: 0;
+    line-height: 1;
+}
+
+.nav-link .interlocalarrow svg {
+    display: block;
+    width: 0.9em;
+    height: 0.9em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .arrow-detail-1 {
     rotate: -45deg;
     background-color: var(--color-white);
