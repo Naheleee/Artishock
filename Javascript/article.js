@@ -1,4 +1,13 @@
 const transitionStyle = document.createElement("style");
+
+const imagePreloaderScript = document.createElement("script");
+imagePreloaderScript.src = new URL("image-preloader.js", document.currentScript.src).href;
+imagePreloaderScript.dataset.siteRoot = new URL("../../", document.baseURI).href;
+imagePreloaderScript.addEventListener("error", () => {
+    console.error("Could not load background image preloading.");
+});
+document.head.append(imagePreloaderScript);
+
 transitionStyle.textContent = `
     html,
     body {
@@ -9,6 +18,7 @@ transitionStyle.textContent = `
         height: 100vh;
         height: 100dvh;
         min-height: 0;
+        touch-action: pan-y;
     }
     .article-page-transition {
         position: fixed;
@@ -25,6 +35,11 @@ transitionStyle.textContent = `
     }
     .bottom-section {
         line-height: 1.3;
+    }
+    .back-home .interlocalarrow {
+        font-size: 2rem;
+        margin-left: 10px;
+        margin-top: 10px;
     }
     .navigazione,
     .previous-article-btn,
@@ -437,5 +452,103 @@ async function initArticlePage() {
         }
     }
 }
+
+async function navigateBySwipe(direction) {
+    try {
+        const data = await loadChapterData();
+        const siteRoot = new URL("../../", document.baseURI);
+        const chapterIndex = data.chapters.findIndex((chapter) => (
+            typeof chapter.url === "string"
+            && new URL(chapter.url, siteRoot).pathname === window.location.pathname
+        ));
+
+        if (chapterIndex < 0) {
+            throw new Error("Could not find the current article in chapter data.");
+        }
+
+        const target = data.chapters[chapterIndex + direction];
+        if (target) await navigateTo(target);
+    } catch (error) {
+        console.error("Failed to navigate between articles by swipe.", error);
+    }
+}
+
+let swipeStart = null;
+const swipeThreshold = 60;
+
+document.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.pointerType === "mouse" || !(event.target instanceof Element)) return;
+    if (event.target.closest("a, button, input, select, textarea, [role='link']")) return;
+
+    swipeStart = {
+        x: event.clientX,
+        y: event.clientY,
+        pointerId: event.pointerId
+    };
+});
+
+document.addEventListener("pointerup", (event) => {
+    if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
+
+    const deltaX = event.clientX - swipeStart.x;
+    const deltaY = event.clientY - swipeStart.y;
+    swipeStart = null;
+
+    if (Math.abs(deltaX) < swipeThreshold || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    void navigateBySwipe(deltaX < 0 ? 1 : -1);
+});
+
+document.addEventListener("pointercancel", () => {
+    swipeStart = null;
+});
+
+let wheelSwipeDistance = 0;
+let wheelSwipeDirection = 0;
+let wheelSwipeTriggered = false;
+let wheelSwipeResetTimer;
+const wheelSwipeThreshold = 80;
+const wheelSwipeIdleTimeout = 800;
+
+document.addEventListener("wheel", (event) => {
+    if (event.ctrlKey || !(event.target instanceof Element)) return;
+    if (event.target.closest("a, button, input, select, textarea, [role='link']")) return;
+
+    window.clearTimeout(wheelSwipeResetTimer);
+    wheelSwipeResetTimer = window.setTimeout(() => {
+        wheelSwipeDistance = 0;
+        wheelSwipeDirection = 0;
+        wheelSwipeTriggered = false;
+    }, wheelSwipeIdleTimeout);
+
+    const deltaScale = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+            ? window.innerWidth
+            : 1;
+    const deltaX = event.deltaX * deltaScale;
+    const deltaY = event.deltaY * deltaScale;
+
+    if (Math.abs(deltaX) <= Math.abs(deltaY)) {
+        wheelSwipeDistance = 0;
+        wheelSwipeDirection = 0;
+        return;
+    }
+
+    if (wheelSwipeTriggered) return;
+
+    const direction = deltaX < 0 ? -1 : 1;
+    if (wheelSwipeDirection !== direction) {
+        wheelSwipeDistance = 0;
+        wheelSwipeDirection = direction;
+    }
+
+    wheelSwipeDistance += Math.abs(deltaX);
+    if (wheelSwipeDistance >= wheelSwipeThreshold) {
+        wheelSwipeTriggered = true;
+        void navigateBySwipe(direction);
+    }
+}, {
+    passive: true
+});
 
 initArticlePage();

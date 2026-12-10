@@ -1,0 +1,115 @@
+const siteImagePaths = [
+    "Assets/Images/crocino.png",
+    "Assets/Images/favicon.png",
+    "Assets/Images/rel_symbol_1.png",
+    "Assets/Images/rel_symbol_2.png",
+    "Assets/Images/rel_symbol_3.png",
+    "Assets/Images/stu_symbol_1.png",
+    "Assets/Images/stu_symbol_2.png",
+    "Assets/Images/stu_symbol_3.png",
+    "Articoli/01_articolo/01a_img1.jpg",
+    "Articoli/02_articolo/02a_img1.jpg",
+    "Articoli/03_articolo/03a_img1.jpg",
+    "Articoli/04_articolo/04a_img1.jpg",
+    "Articoli/05_articolo/05a_img1.png",
+    "Articoli/06_articolo/06a_img1.png",
+    "Articoli/07_articolo/07a_img1.png",
+    "Articoli/07_articolo/Punti_di_luce.svg",
+    "Articoli/08_articolo/08a_img1.jpg",
+    "Articoli/09_articolo/09a_img1.jpg",
+    "Articoli/10_articolo/10a_img1.jpg",
+    "Articoli/12_articolo/12a_img1.jpg",
+    "Articoli/13_articolo/13a_img1.jpg",
+    "Articoli/14_articolo/014a_img1.jpg",
+    "Edizioni_passate/AC00.png",
+    "Edizioni_passate/AC01.png",
+    "Edizioni_passate/AC02.png",
+    "Edizioni_passate/AC05.png",
+    "Edizioni_passate/AC06.png",
+    "Edizioni_passate/AC07.png",
+    "Edizioni_passate/AC08.png",
+    "Edizioni_passate/AC09.png",
+    "Edizioni_passate/AC10.png",
+    "Edizioni_passate/AC11.png",
+    "Edizioni_passate/AC12.png",
+    "Edizioni_passate/AC13.png",
+    "Edizioni_passate/AC14.png",
+    "Edizioni_passate/AC15.png",
+    "Edizioni_passate/AC16.png",
+    "Edizioni_passate/AC17.png",
+    "Edizioni_passate/AC18.png",
+    "Edizioni_passate/AC19.png",
+    "Edizioni_passate/AC21.png",
+    "Edizioni_passate/AS20.png",
+    "Edizioni_passate/S25.png",
+    "Edizioni_passate/S26.png"
+];
+
+function preloadImages(siteRoot) {
+    const loadedImageUrls = new Set(
+        Array.from(document.images)
+            .filter((image) => image.complete && image.naturalWidth > 0)
+            .map((image) => image.currentSrc)
+    );
+    const imageUrls = siteImagePaths
+        .map((path) => new URL(path, siteRoot).href)
+        .filter((url) => !loadedImageUrls.has(url));
+    let nextImageIndex = 0;
+
+    const loadNextImage = () => {
+        const url = imageUrls[nextImageIndex];
+        nextImageIndex += 1;
+        if (!url) return Promise.resolve();
+
+        return new Promise((resolve) => {
+            const image = new Image();
+            image.decoding = "async";
+            image.fetchPriority = "low";
+            image.onload = () => {
+                if (typeof image.decode !== "function") {
+                    resolve();
+                    return;
+                }
+
+                image.decode().then(resolve).catch((error) => {
+                    console.error("Failed to decode a preloaded image.", url, error);
+                    resolve();
+                });
+            };
+            image.onerror = () => {
+                console.error("Failed to preload image.", url);
+                resolve();
+            };
+            image.src = url;
+        });
+    };
+
+    const workerCount = Math.min(3, imageUrls.length);
+    return Promise.all(Array.from({ length: workerCount }, async () => {
+        while (nextImageIndex < imageUrls.length) {
+            await loadNextImage();
+        }
+    }));
+}
+
+function startPreloading(siteRoot) {
+    const start = () => {
+        preloadImages(siteRoot).catch((error) => {
+            console.error("Background image preloading failed.", error);
+        });
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(start, { timeout: 2000 });
+    } else {
+        window.setTimeout(start, 1000);
+    }
+}
+
+const preloaderScript = document.currentScript;
+const siteRoot = new URL(preloaderScript.dataset.siteRoot);
+if (document.readyState === "complete") {
+    startPreloading(siteRoot);
+} else {
+    window.addEventListener("load", () => startPreloading(siteRoot), { once: true });
+}

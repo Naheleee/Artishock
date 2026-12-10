@@ -1,11 +1,21 @@
 const pointsIntroPlayedKey = "artishock.points-of-light-intro-played";
 const navigationEntry = window.performance.getEntriesByType("navigation")[0];
 
+const imagePreloaderScript = document.createElement("script");
+imagePreloaderScript.src = new URL("image-preloader.js", document.currentScript.src).href;
+imagePreloaderScript.dataset.siteRoot = new URL("./", document.baseURI).href;
+imagePreloaderScript.addEventListener("error", () => {
+    console.error("Could not load background image preloading.");
+});
+document.head.append(imagePreloaderScript);
+
 if (navigationEntry && navigationEntry.type === "reload") {
     window.sessionStorage.removeItem(pointsIntroPlayedKey);
 }
 
 const navLinks = document.querySelectorAll(".nav-link");
+const nav = document.querySelector("ul.nav");
+const magazineSection = document.querySelector("#section1-magazine");
 const sections = document.querySelectorAll(".sections");
 const gradientSymbols = document.querySelectorAll(".gradient-symbol1, .gradient-symbol2");
 const articleCards = document.querySelector(".article-cards");
@@ -13,7 +23,23 @@ const editionsList = document.querySelector(".editions-list");
 const editionImage = document.querySelector(".editions-image img");
 
 if (editionsList && editionImage) {
-    editionsList.querySelectorAll(".edition-select").forEach((button) => {
+    const editionRows = editionsList.querySelectorAll("tbody tr");
+
+    const setEditionCover = (row) => {
+        const cover = row.dataset.cover;
+        if (!cover) return;
+
+        editionImage.src = `Edizioni_passate/${cover}.png`;
+        editionImage.alt = `Cover of edition ${row.cells[0].textContent.trim()}`;
+    };
+
+    const restoreSelectedCover = () => {
+        const selectedRow = editionsList.querySelector("tbody tr.selected");
+        if (selectedRow) setEditionCover(selectedRow);
+    };
+
+    editionRows.forEach((row) => {
+        const button = row.querySelector(".edition-select");
         const arrow = document.createElement("span");
         arrow.className = "interlocalarrow edition-arrow";
         arrow.setAttribute("aria-hidden", "true");
@@ -27,6 +53,13 @@ if (editionsList && editionImage) {
         svg.append(path);
         arrow.append(svg);
         button.closest("tr").lastElementChild.append(arrow);
+
+        row.addEventListener("pointerenter", () => setEditionCover(row));
+        row.addEventListener("pointerleave", restoreSelectedCover);
+        row.addEventListener("focusin", () => setEditionCover(row));
+        row.addEventListener("focusout", (event) => {
+            if (!row.contains(event.relatedTarget)) restoreSelectedCover();
+        });
     });
 
     editionsList.addEventListener("click", (event) => {
@@ -39,11 +72,7 @@ if (editionsList && editionImage) {
             edition.querySelector(".edition-select").setAttribute("aria-pressed", selected);
         });
 
-        const cover = row.dataset.cover;
-        if (cover) {
-            editionImage.src = `Edizioni_passate/${cover}.png`;
-            editionImage.alt = `Cover of edition ${row.cells[0].textContent.trim()}`;
-        }
+        setEditionCover(row);
     });
 }
 
@@ -131,3 +160,39 @@ window.addEventListener("scroll", updateActiveLink, {
 });
 window.addEventListener("resize", updateActiveLink);
 updateActiveLink();
+
+let lastScrollY = window.scrollY;
+let upwardScrollDistance = 0;
+const navRevealThreshold = 48;
+
+if (nav) {
+    nav.addEventListener("focusin", () => {
+        upwardScrollDistance = 0;
+        nav.classList.remove("is-hidden");
+    });
+
+    window.addEventListener("scroll", () => {
+        const currentScrollY = window.scrollY;
+        const sectionMidpoint = magazineSection
+            ? magazineSection.getBoundingClientRect().top + currentScrollY + magazineSection.offsetHeight / 2
+            : Infinity;
+
+        if (currentScrollY <= sectionMidpoint) {
+            upwardScrollDistance = 0;
+            nav.classList.remove("is-hidden");
+        } else if (currentScrollY > lastScrollY) {
+            upwardScrollDistance = 0;
+            nav.classList.add("is-hidden");
+        } else if (currentScrollY < lastScrollY && nav.classList.contains("is-hidden")) {
+            upwardScrollDistance += lastScrollY - currentScrollY;
+            if (upwardScrollDistance >= navRevealThreshold) {
+                upwardScrollDistance = 0;
+                nav.classList.remove("is-hidden");
+            }
+        }
+
+        lastScrollY = currentScrollY;
+    }, {
+        passive: true
+    });
+}

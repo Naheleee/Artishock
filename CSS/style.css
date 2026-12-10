@@ -131,7 +131,7 @@ main {
     border-radius: 0.5rem;
     cursor: pointer;
     text-decoration: none;
-    transition: color 800ms ease;
+    transition: color 800ms ease, transform 250ms ease;
 }
 
 .article-card::before {
@@ -166,6 +166,7 @@ main {
 .article-card:hover,
 .article-card:focus-visible {
     color: var(--color-black);
+    transform: translateY(-5px);
 }
 
 .article-card:hover h3,
@@ -434,6 +435,22 @@ ul.nav {
     padding: 0;
     margin: 0;
     color: var(--color-grey);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear;
+}
+
+ul.nav.is-hidden {
+    opacity: 0;
+    transform: translateY(-10px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ul.nav,
+    ul.nav.is-hidden {
+        transition: none;
+    }
 }
 
 .nav-link {
@@ -829,6 +846,10 @@ ul.nav {
 
 .editions-list tbody tr[data-edition="SE25"] {
     --edition-hover-color: #FFF900;
+}
+
+.editions-list tbody tr[data-edition="AC21"] {
+    --edition-hover-color: #319E41;
 }
 
 .editions-list tbody tr[data-edition="AC20"] {
