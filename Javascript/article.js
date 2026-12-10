@@ -41,6 +41,21 @@ transitionStyle.textContent = `
         margin-left: 10px;
         margin-top: 10px;
     }
+    .visit-badge,
+    .points-restart-badge {
+        animation: article-badge-wiggle 6s ease-in-out infinite;
+        transform-origin: 50% 50%;
+        rotate: none;
+    }
+    @keyframes article-badge-wiggle {
+        0%, 17%, 100% { transform: translate(-50%, -50%) rotate(20deg); }
+        19% { transform: translate(-50%, -50%) rotate(14deg); }
+        21% { transform: translate(-50%, -50%) rotate(26deg); }
+        23% { transform: translate(-50%, -50%) rotate(15deg); }
+        25% { transform: translate(-50%, -50%) rotate(25deg); }
+        27% { transform: translate(-50%, -50%) rotate(17deg); }
+        29% { transform: translate(-50%, -50%) rotate(20deg); }
+    }
     .navigazione,
     .previous-article-btn,
     .next-article-btn,
@@ -98,6 +113,13 @@ transitionStyle.textContent = `
         }
         p.sottotitolo {
             font-size: clamp(1.25rem, 3.5vh, 2rem);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .visit-badge,
+        .points-restart-badge {
+            animation: none;
+            transform: translate(-50%, -50%) rotate(20deg);
         }
     }
 `;
