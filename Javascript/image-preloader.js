@@ -20,7 +20,7 @@ const siteImagePaths = [
     "Articoli/10_articolo/10a_img1.jpg",
     "Articoli/12_articolo/12a_img1.jpg",
     "Articoli/13_articolo/13a_img1.jpg",
-    "Articoli/14_articolo/014a_img1.jpg",
+    "Articoli/14_articolo/14a_img1,.jpg",
     "Edizioni_passate/AC00.png",
     "Edizioni_passate/AC01.png",
     "Edizioni_passate/AC02.png",
@@ -40,9 +40,9 @@ const siteImagePaths = [
     "Edizioni_passate/AC18.png",
     "Edizioni_passate/AC19.png",
     "Edizioni_passate/AC21.png",
-    "Edizioni_passate/AS20.png",
-    "Edizioni_passate/S25.png",
-    "Edizioni_passate/S26.png"
+    "Edizioni_passate/AC20.png",
+    "Edizioni_passate/SE22.png",
+    "Edizioni_passate/SE23.png"
 ];
 
 function preloadImages(siteRoot) {

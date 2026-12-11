@@ -42,7 +42,10 @@ async function startDrawing(svg, orderedGroups) {
     window.sessionStorage.setItem(playedStorageKey, "true");
     intro.classList.remove("artwork-hidden", "is-hidden");
     connections.replaceChildren();
+    svg.classList.add("shapes-resetting");
     svg.classList.remove("shapes-filled");
+    void svg.getBoundingClientRect();
+    svg.classList.remove("shapes-resetting");
     if (replaying) {
         await wait(reducedMotion ? 0 : 1000);
     }

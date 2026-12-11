@@ -24,19 +24,88 @@ const editionImage = document.querySelector(".editions-image img");
 
 if (editionsList && editionImage) {
     const editionRows = editionsList.querySelectorAll("tbody tr");
+    const mobileEditionsMedia = window.matchMedia("(max-width: 599px)");
+    const editionFigure = document.querySelector(".editions-image");
+    const editionHeader = editionsList.querySelector("thead");
+    const defaultCoverSrc = editionImage.getAttribute("src");
+    const defaultCoverAlt = editionImage.alt;
+    let mobileEditionUpdatePending = false;
 
     const setEditionCover = (row) => {
         const cover = row.dataset.cover;
-        if (!cover) return;
+        if (!cover) {
+            editionImage.src = defaultCoverSrc;
+            editionImage.alt = defaultCoverAlt;
+            return;
+        }
 
         editionImage.src = `Edizioni_passate/${cover}.png`;
         editionImage.alt = `Cover of edition ${row.cells[0].textContent.trim()}`;
     };
 
+    const selectEdition = (row) => {
+        editionRows.forEach((edition) => {
+            const selected = edition === row;
+            edition.classList.toggle("selected", selected);
+            edition.querySelector(".edition-select").setAttribute("aria-pressed", selected);
+        });
+
+        setEditionCover(row);
+    };
+
+    const initialSelectedRow = editionsList.querySelector("tbody tr.selected");
+    if (initialSelectedRow) selectEdition(initialSelectedRow);
+
     const restoreSelectedCover = () => {
         const selectedRow = editionsList.querySelector("tbody tr.selected");
         if (selectedRow) setEditionCover(selectedRow);
     };
+
+    const updateMobileEdition = () => {
+        mobileEditionUpdatePending = false;
+        if (!mobileEditionsMedia.matches || !editionFigure) return;
+
+        const coverBottom = editionFigure.getBoundingClientRect().bottom;
+        const activationBoundary = Math.max(
+            coverBottom,
+            editionHeader.getBoundingClientRect().bottom
+        );
+        const visibleRows = Array.from(editionRows).filter((row) => {
+            if (!row.dataset.cover) return false;
+
+            const bounds = row.getBoundingClientRect();
+            return bounds.bottom > activationBoundary && bounds.top < window.innerHeight;
+        });
+        const firstEditionRow = editionRows[0];
+        const firstEditionBounds = firstEditionRow && firstEditionRow.getBoundingClientRect();
+        const firstEditionIsVisibleBelowHeader = firstEditionBounds
+            && firstEditionBounds.top >= activationBoundary
+            && firstEditionBounds.top < window.innerHeight;
+        const firstRowIsUnderHeader = visibleRows.length > 0
+            && visibleRows[0].getBoundingClientRect().top < activationBoundary;
+        const activeRow = firstEditionIsVisibleBelowHeader
+            ? firstEditionRow
+            : firstRowIsUnderHeader
+                ? visibleRows[1] || visibleRows[0]
+                : visibleRows[0];
+
+        if (activeRow && (
+            !activeRow.classList.contains("selected")
+            || activeRow.querySelector(".edition-select").getAttribute("aria-pressed") !== "true"
+        )) {
+            selectEdition(activeRow);
+        }
+    };
+
+    const scheduleMobileEditionUpdate = () => {
+        if (mobileEditionUpdatePending) return;
+        mobileEditionUpdatePending = true;
+        window.requestAnimationFrame(updateMobileEdition);
+    };
+
+    window.addEventListener("scroll", scheduleMobileEditionUpdate, { passive: true });
+    window.addEventListener("resize", scheduleMobileEditionUpdate);
+    scheduleMobileEditionUpdate();
 
     editionRows.forEach((row) => {
         const button = row.querySelector(".edition-select");
@@ -66,13 +135,7 @@ if (editionsList && editionImage) {
         const row = event.target.closest("tbody tr");
         if (!row) return;
 
-        editionsList.querySelectorAll("tbody tr").forEach((edition) => {
-            const selected = edition === row;
-            edition.classList.toggle("selected", selected);
-            edition.querySelector(".edition-select").setAttribute("aria-pressed", selected);
-        });
-
-        setEditionCover(row);
+        selectEdition(row);
     });
 }
 
@@ -161,14 +224,57 @@ window.addEventListener("scroll", updateActiveLink, {
 window.addEventListener("resize", updateActiveLink);
 updateActiveLink();
 
+const curatorLists = document.querySelectorAll(".teachers-list, .students-title");
+const deviceLayoutMedia = window.matchMedia("(max-width: 999px)");
+let curatorUpdatePending = false;
+
+const updateActiveCurator = () => {
+    curatorUpdatePending = false;
+    const viewportCenter = window.innerHeight / 2;
+
+    curatorLists.forEach((list) => {
+        const names = list.querySelectorAll(":scope > span:not(:first-child)");
+        let activeName = null;
+
+        if (deviceLayoutMedia.matches) {
+            activeName = Array.from(names).find((name) => {
+                const bounds = name.getBoundingClientRect();
+                return bounds.top <= viewportCenter && bounds.bottom >= viewportCenter;
+            });
+        }
+
+        names.forEach((name) => {
+            name.classList.toggle("is-scroll-active", name === activeName);
+        });
+    });
+};
+
+const scheduleActiveCuratorUpdate = () => {
+    if (curatorUpdatePending) return;
+    curatorUpdatePending = true;
+    window.requestAnimationFrame(updateActiveCurator);
+};
+
+window.addEventListener("scroll", scheduleActiveCuratorUpdate, { passive: true });
+window.addEventListener("resize", scheduleActiveCuratorUpdate);
+scheduleActiveCuratorUpdate();
+
 let lastScrollY = window.scrollY;
 let upwardScrollDistance = 0;
 const navRevealThreshold = 48;
 
 if (nav) {
+    const setNavigationHidden = (hidden) => {
+        if (nav.classList.contains("is-hidden") === hidden) return;
+
+        nav.classList.toggle("is-hidden", hidden);
+        nav.classList.toggle("is-hiding", hidden);
+        nav.classList.toggle("is-showing", !hidden);
+    };
+
     nav.addEventListener("focusin", () => {
         upwardScrollDistance = 0;
-        nav.classList.remove("is-hidden");
+        setNavigationHidden(false);
     });
 
     window.addEventListener("scroll", () => {
@@ -179,15 +285,15 @@ if (nav) {
 
         if (currentScrollY <= sectionMidpoint) {
             upwardScrollDistance = 0;
-            nav.classList.remove("is-hidden");
+            setNavigationHidden(false);
         } else if (currentScrollY > lastScrollY) {
             upwardScrollDistance = 0;
-            nav.classList.add("is-hidden");
+            setNavigationHidden(true);
         } else if (currentScrollY < lastScrollY && nav.classList.contains("is-hidden")) {
             upwardScrollDistance += lastScrollY - currentScrollY;
             if (upwardScrollDistance >= navRevealThreshold) {
                 upwardScrollDistance = 0;
-                nav.classList.remove("is-hidden");
+                setNavigationHidden(false);
             }
         }
 

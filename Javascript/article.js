@@ -41,6 +41,83 @@ transitionStyle.textContent = `
         margin-left: 10px;
         margin-top: 10px;
     }
+    @media (max-width: 999px) {
+        main {
+            grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+            align-content: start;
+        }
+        img.immaginearticolo,
+        h2.titolo,
+        p.sottotitolo,
+        p.testo,
+        p.didascalia {
+            grid-column: span 6;
+        }
+        img.immaginearticolo,
+        h2.titolo,
+        p.sottotitolo {
+            margin-bottom: 12px;
+        }
+        .points-image,
+        .visit-image {
+            grid-column: span 6;
+        }
+        .points-restart-badge,
+        .visit-badge {
+            top: 95%;
+        }
+        .bottom-section {
+            position: relative;
+            left: auto;
+            right: auto;
+            bottom: auto;
+            grid-column: span 6;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            grid-template-rows: auto auto;
+            gap: 10px;
+        }
+        main::after {
+            display: none;
+        }
+        .nomistudenti {
+            grid-column: 1 / span 6;
+            grid-row: 1;
+            gap: 10px;
+        }
+        .paginearticolo {
+            grid-column: 3 / span 2;
+            grid-row: 2;
+            justify-self: center;
+        }
+        .navigazione {
+            display: contents;
+        }
+        .previous-article-btn {
+            grid-column: 1 / span 2;
+            grid-row: 2;
+            justify-self: start;
+        }
+        .next-article-btn {
+            grid-column: 5 / span 2;
+            grid-row: 2;
+            justify-self: end;
+        }
+        .back-home {
+            position: relative;
+            top: auto;
+            left: auto;
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: start;
+            align-self: start;
+        }
+        .back-home .interlocalarrow {
+            margin: 0;
+        }
+        .navbar {
+            display: none;
+        }
+    }
     .visit-badge,
     .points-restart-badge {
         animation: article-badge-wiggle 6s ease-in-out infinite;
@@ -82,7 +159,7 @@ transitionStyle.textContent = `
     @media (max-width: 999px) and (max-height: 700px) {
         main {
             gap: 4px;
-            padding: 12px;
+            padding: 20px;
         }
         img.immaginearticolo {
             max-height: 14vh;
@@ -94,7 +171,7 @@ transitionStyle.textContent = `
             font-size: clamp(0.75rem, 2.4vh, 1rem);
         }
         p.testo {
-            font-size: clamp(0.625rem, 1.9vh, 0.75rem);
+            font-size: clamp(0.75rem, 2vh, 0.875rem);
         }
         .bottom-section {
             font-size: clamp(0.625rem, 1.8vh, 0.75rem);

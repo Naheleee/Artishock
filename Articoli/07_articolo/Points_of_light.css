@@ -127,6 +127,10 @@ html {
     pointer-events: none;
 }
 
+.points-intro .shapes-resetting .shape {
+    transition: none;
+}
+
 .points-intro .shapes-filled .shape {
     fill: black;
 }
