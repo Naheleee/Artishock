@@ -1301,7 +1301,7 @@ ul.nav.is-hiding .nav-link {
     .editions-list thead {
         position: sticky;
         top: calc(var(--editions-image-height) + 40px);
-        z-index: 4;
+        z-index: 2;
         box-shadow: 0 -10px 0 var(--color-black);
     }
 
