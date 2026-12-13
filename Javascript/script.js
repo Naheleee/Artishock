@@ -22,8 +22,63 @@ const articleCards = document.querySelector(".article-cards");
 const editionsList = document.querySelector(".editions-list");
 const editionImage = document.querySelector(".editions-image img");
 
+if (magazineSection) {
+    const magazineFrame = magazineSection.querySelector(".magazine-frame");
+    if (magazineFrame) {
+        const frameCount = 24;
+        const initialFrame = 12;
+        let activeFrame = initialFrame;
+        let touchFrameActive = false;
+
+        const setMagazineFrame = (frameNumber) => {
+            const nextFrame = Math.max(1, Math.min(frameCount, frameNumber));
+            if (nextFrame === activeFrame && magazineFrame.dataset.loadedFrame === String(nextFrame)) return;
+
+            activeFrame = nextFrame;
+            magazineFrame.dataset.loadedFrame = String(nextFrame);
+            magazineFrame.src = `Assets/Frames_magazine/${String(nextFrame).padStart(4, "0")}.png`;
+            magazineFrame.alt = `Artishock magazine frame ${nextFrame}`;
+        };
+
+        setMagazineFrame(initialFrame);
+
+        const updateFrameFromPointer = (event) => {
+            const bounds = magazineSection.getBoundingClientRect();
+            const horizontalPosition = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+            const frameNumber = frameCount - Math.round(horizontalPosition * (frameCount - 1));
+            setMagazineFrame(frameNumber);
+        };
+
+        magazineSection.addEventListener("pointermove", (event) => {
+            if (event.pointerType === "touch" && !touchFrameActive) return;
+            updateFrameFromPointer(event);
+        });
+
+        magazineSection.addEventListener("pointerdown", (event) => {
+            if (event.pointerType === "touch") {
+                touchFrameActive = true;
+                magazineSection.setPointerCapture?.(event.pointerId);
+                updateFrameFromPointer(event);
+            }
+        });
+
+        magazineSection.addEventListener("pointerup", (event) => {
+            if (event.pointerType === "touch") {
+                touchFrameActive = false;
+                magazineSection.releasePointerCapture?.(event.pointerId);
+            }
+        });
+        magazineSection.addEventListener("pointercancel", () => {
+            touchFrameActive = false;
+        });
+    }
+}
+
 if (editionsList && editionImage) {
     const editionRows = editionsList.querySelectorAll("tbody tr");
+    const editionInteractionMedia = window.matchMedia(
+        "(max-width: 599px), (hover: none), (pointer: coarse)"
+    );
     const mobileEditionsMedia = window.matchMedia("(max-width: 599px)");
     const editionFigure = document.querySelector(".editions-image");
     const editionHeader = editionsList.querySelector("thead");
@@ -39,7 +94,7 @@ if (editionsList && editionImage) {
             return;
         }
 
-        editionImage.src = `Edizioni_passate/${cover}.png`;
+        editionImage.src = `Assets/Edizioni_passate/${cover}.png`;
         editionImage.alt = `Cover of edition ${row.cells[0].textContent.trim()}`;
     };
 
@@ -109,6 +164,11 @@ if (editionsList && editionImage) {
 
     editionRows.forEach((row) => {
         const button = row.querySelector(".edition-select");
+        if (editionInteractionMedia.matches) {
+            button.disabled = true;
+            button.setAttribute("aria-disabled", "true");
+        }
+
         const arrow = document.createElement("span");
         arrow.className = "interlocalarrow edition-arrow";
         arrow.setAttribute("aria-hidden", "true");
@@ -123,15 +183,34 @@ if (editionsList && editionImage) {
         arrow.append(svg);
         button.closest("tr").lastElementChild.append(arrow);
 
-        row.addEventListener("pointerenter", () => setEditionCover(row));
-        row.addEventListener("pointerleave", restoreSelectedCover);
-        row.addEventListener("focusin", () => setEditionCover(row));
+        row.addEventListener("pointerenter", () => {
+            if (!editionInteractionMedia.matches) setEditionCover(row);
+        });
+        row.addEventListener("pointerleave", () => {
+            if (!editionInteractionMedia.matches) restoreSelectedCover();
+        });
+        row.addEventListener("focusin", () => {
+            if (!editionInteractionMedia.matches) setEditionCover(row);
+        });
         row.addEventListener("focusout", (event) => {
-            if (!row.contains(event.relatedTarget)) restoreSelectedCover();
+            if (!editionInteractionMedia.matches && !row.contains(event.relatedTarget)) {
+                restoreSelectedCover();
+            }
+        });
+    });
+
+    editionInteractionMedia.addEventListener("change", () => {
+        editionRows.forEach((row) => {
+            const button = row.querySelector(".edition-select");
+            const isInteractionDisabled = editionInteractionMedia.matches;
+            button.disabled = isInteractionDisabled;
+            button.toggleAttribute("aria-disabled", isInteractionDisabled);
         });
     });
 
     editionsList.addEventListener("click", (event) => {
+        if (editionInteractionMedia.matches) return;
+
         const row = event.target.closest("tbody tr");
         if (!row) return;
 

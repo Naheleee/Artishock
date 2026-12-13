@@ -58,6 +58,34 @@ transitionStyle.textContent = `
         p.sottotitolo {
             margin-bottom: 12px;
         }
+        
+        p.col-6.testo {
+            min-height: 0;
+            max-height: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: none;
+            touch-action: pan-y;
+            font-size: clamp(1.125rem, 5.5vw, 1.375rem);
+            line-height: 1.25;
+        }
+        p.col-6.testo::-webkit-scrollbar {
+            display: none;
+        }
+        .article-text-fade {
+            position: absolute;
+            z-index: 3;
+            height: 44px;
+            pointer-events: none;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000 100%);
+            opacity: 0;
+            transition: opacity 350ms ease;
+        }
+        p.col-6.sottotitolo {
+            font-size: clamp(1.375rem, 7vw, 2.5rem);
+            line-height: 1;
+        }
         .points-image,
         .visit-image {
             grid-column: span 6;
@@ -167,11 +195,12 @@ transitionStyle.textContent = `
         h2.titolo {
             font-size: clamp(1.25rem, 4vh, 2rem);
         }
-        p.sottotitolo {
-            font-size: clamp(0.75rem, 2.4vh, 1rem);
+        p.col-6.sottotitolo {
+            font-size: clamp(1rem, 3vh, 1.25rem);
         }
-        p.testo {
-            font-size: clamp(0.75rem, 2vh, 0.875rem);
+        p.col-6.testo {
+            font-size: clamp(1rem, 2.1vh, 1.125rem);
+            line-height: 1.1;
         }
         .bottom-section {
             font-size: clamp(0.625rem, 1.8vh, 0.75rem);
@@ -369,6 +398,44 @@ window.addEventListener("popstate", async () => {
     }
 });
 
+function setupArticleTextScroll(articleText) {
+    if (!articleText) return;
+
+    let textFade = articleText.nextElementSibling;
+    if (!textFade || !textFade.classList.contains("article-text-fade")) {
+        textFade = document.createElement("span");
+        textFade.className = "article-text-fade";
+        textFade.setAttribute("aria-hidden", "true");
+        articleText.after(textFade);
+    }
+
+    const updateFade = () => {
+        if (window.matchMedia("(min-width: 1000px)").matches) {
+            textFade.style.opacity = "0";
+            textFade.style.width = "0";
+            return;
+        }
+
+        const remaining = articleText.scrollHeight - articleText.scrollTop - articleText.clientHeight;
+        const main = articleText.closest("main");
+        if (main) {
+            const textRect = articleText.getBoundingClientRect();
+            const mainRect = main.getBoundingClientRect();
+            textFade.style.left = `${textRect.left - mainRect.left}px`;
+            textFade.style.top = `${textRect.bottom - mainRect.top - 44}px`;
+            textFade.style.width = `${textRect.width}px`;
+        }
+        textFade.style.opacity = remaining > 8 ? "1" : "0";
+    };
+
+    if (!articleText.dataset.scrollFadeBound) {
+        articleText.dataset.scrollFadeBound = "true";
+        articleText.addEventListener("scroll", updateFade, { passive: true });
+        window.addEventListener("resize", updateFade);
+    }
+    window.requestAnimationFrame(updateFade);
+}
+
 async function initArticlePage() {
     const articleTitle = document.querySelector(".titolo");
     const subtitle = document.querySelector(".sottotitolo");
@@ -410,6 +477,7 @@ async function initArticlePage() {
         }
         if (articleText) {
             articleText.textContent = chapter.text;
+            setupArticleTextScroll(articleText);
         }
         document.title = chapter.title;
 
@@ -542,6 +610,7 @@ async function initArticlePage() {
         }
         if (articleText && !articleText.textContent) {
             articleText.textContent = "Article text could not be loaded.";
+            setupArticleTextScroll(articleText);
         }
         if (studentList) {
             const message = document.createElement("p");

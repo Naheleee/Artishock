@@ -97,6 +97,26 @@ main {
     background-color: var(--color-black);
 }
 
+.magazine-frame {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 50%;
+    width: min(68vw, 1120px);
+    max-height: 76vh;
+    object-fit: contain;
+    object-position: center;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+}
+
+.section1 > .introduzione,
+.section1 > .descrizionemagazine,
+.section1 > .bottom-section1 {
+    position: relative;
+    z-index: 4;
+}
+
 .section2 {
     background-color: var(--color-black);
 }
@@ -1077,6 +1097,11 @@ ul.nav.is-hiding .nav-link {
         padding: 20px;
     }
 
+    .magazine-frame {
+        width: min(94vw, 720px);
+        max-height: 52vh;
+    }
+
     .section1 {
         grid-template-rows: auto minmax(0, 1fr) auto;
     }
@@ -1214,6 +1239,35 @@ ul.nav.is-hiding .nav-link {
 
     .editions-list tr> :nth-child(6) {
         grid-column: 6;
+    }
+}
+
+@media (max-width: 599px), (hover: none), (pointer: coarse) {
+    .edition-select {
+        cursor: default;
+        pointer-events: none;
+    }
+
+    .editions-list tbody tr,
+    .editions-list tbody tr:hover,
+    .editions-list tbody tr:focus-within {
+        cursor: default;
+        color: var(--color-grey);
+    }
+
+    .editions-list tbody tr.selected {
+        color: var(--edition-hover-color, var(--color-pink));
+    }
+
+    .edition-arrow,
+    .editions-list tbody tr:hover .edition-arrow,
+    .editions-list tbody tr:focus-within .edition-arrow,
+    .editions-list tbody tr.selected .edition-arrow {
+        display: none;
+    }
+
+    .edition-select:focus-visible {
+        outline: none;
     }
 }
 
