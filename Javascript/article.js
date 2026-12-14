@@ -67,7 +67,7 @@ transitionStyle.textContent = `
             overscroll-behavior: contain;
             scrollbar-width: none;
             touch-action: pan-y;
-            font-size: clamp(1.125rem, 5.5vw, 1.375rem);
+            font-size: clamp(1rem, 5vw, 1.25rem);
             line-height: 1.25;
         }
         p.col-6.testo::-webkit-scrollbar {
@@ -83,7 +83,7 @@ transitionStyle.textContent = `
             transition: opacity 350ms ease;
         }
         p.col-6.sottotitolo {
-            font-size: clamp(1.375rem, 7vw, 2.5rem);
+            font-size: clamp(1.35rem, 6.5vw, 2.2rem);
             line-height: 1;
         }
         .points-image,

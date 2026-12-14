@@ -29,6 +29,10 @@ if (magazineSection) {
         const initialFrame = 12;
         let activeFrame = initialFrame;
         let touchFrameActive = false;
+        let touchDragStart = null;
+        let frameOffsetX = 0;
+        let frameOffsetY = 0;
+        let frameResetTimer = null;
 
         const setMagazineFrame = (frameNumber) => {
             const nextFrame = Math.max(1, Math.min(frameCount, frameNumber));
@@ -42,34 +46,140 @@ if (magazineSection) {
 
         setMagazineFrame(initialFrame);
 
+        const deviceInteractionMedia = window.matchMedia(
+            "(max-width: 999px), (hover: none), (pointer: coarse)"
+        );
+
+        const playMagazineIntro = () => {
+            if (!deviceInteractionMedia.matches || magazineFrame.dataset.introPlayed) return;
+            magazineFrame.dataset.introPlayed = "true";
+
+            const introFrames = [
+                ...Array.from({ length: 13 }, (_, index) => initialFrame + index),
+                ...Array.from({ length: 24 }, (_, index) => frameCount - index),
+                ...Array.from({ length: 12 }, (_, index) => index + 1)
+            ];
+            introFrames.forEach((frameNumber, index) => {
+                window.setTimeout(() => setMagazineFrame(frameNumber), 120 + index * 45);
+            });
+        };
+
+        window.setTimeout(playMagazineIntro, 500);
+
         const updateFrameFromPointer = (event) => {
             const bounds = magazineSection.getBoundingClientRect();
-            const horizontalPosition = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+            const controlInset = bounds.width * 0.15;
+            const horizontalPosition = Math.max(
+                0,
+                Math.min(1, (event.clientX - bounds.left - controlInset) / (bounds.width - controlInset * 2))
+            );
             const frameNumber = frameCount - Math.round(horizontalPosition * (frameCount - 1));
             setMagazineFrame(frameNumber);
+        };
+
+        const resetMagazineFrame = () => {
+            if (frameResetTimer) window.clearInterval(frameResetTimer);
+
+            magazineFrame.classList.remove("is-dragging");
+            magazineFrame.classList.add("is-resetting");
+            frameOffsetX = 0;
+            frameOffsetY = 0;
+            magazineFrame.style.setProperty("--frame-offset-x", "0px");
+            magazineFrame.style.setProperty("--frame-offset-y", "0px");
+
+            const direction = activeFrame > initialFrame ? -1 : 1;
+            frameResetTimer = window.setInterval(() => {
+                if (activeFrame === initialFrame) {
+                    window.clearInterval(frameResetTimer);
+                    frameResetTimer = null;
+                    magazineFrame.classList.remove("is-resetting");
+                    return;
+                }
+
+                setMagazineFrame(activeFrame + direction);
+            }, 45);
         };
 
         magazineSection.addEventListener("pointermove", (event) => {
             if (event.pointerType === "touch" && !touchFrameActive) return;
             updateFrameFromPointer(event);
+
+            if (event.pointerType === "mouse") {
+                const bounds = magazineSection.getBoundingClientRect();
+                const verticalPosition = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+                frameOffsetY = (verticalPosition - 0.5) * 24;
+                magazineFrame.classList.add("is-desktop-hovering");
+                magazineFrame.style.setProperty("--frame-offset-y", `${frameOffsetY}px`);
+            }
         });
 
-        magazineSection.addEventListener("pointerdown", (event) => {
+        magazineSection.addEventListener("pointerleave", (event) => {
+            if (event.pointerType !== "mouse") return;
+
+            frameOffsetY = 0;
+            magazineFrame.style.setProperty("--frame-offset-y", "0px");
+        });
+
+        magazineFrame.addEventListener("pointerdown", (event) => {
             if (event.pointerType === "touch") {
+                event.preventDefault();
+                if (frameResetTimer) {
+                    window.clearInterval(frameResetTimer);
+                    frameResetTimer = null;
+                }
                 touchFrameActive = true;
-                magazineSection.setPointerCapture?.(event.pointerId);
+                magazineFrame.classList.remove("is-resetting");
+                magazineFrame.classList.add("is-dragging");
+                touchDragStart = {
+                    pointerId: event.pointerId,
+                    x: event.clientX,
+                    y: event.clientY,
+                    offsetX: frameOffsetX,
+                    offsetY: frameOffsetY
+                };
+                magazineFrame.setPointerCapture?.(event.pointerId);
                 updateFrameFromPointer(event);
             }
         });
 
-        magazineSection.addEventListener("pointerup", (event) => {
+        magazineFrame.addEventListener("pointermove", (event) => {
+            if (!touchFrameActive || event.pointerType !== "touch" || !touchDragStart) return;
+            if (event.pointerId !== touchDragStart.pointerId) return;
+            event.preventDefault();
+
+            const sectionBounds = magazineSection.getBoundingClientRect();
+            const frameBounds = magazineFrame.getBoundingClientRect();
+            const maxOffsetX = Math.max(0, (sectionBounds.width - frameBounds.width) / 2 - 10);
+            const maxOffsetY = Math.max(0, (sectionBounds.height - frameBounds.height) / 2 - 10);
+
+            frameOffsetX = Math.max(-maxOffsetX, Math.min(
+                maxOffsetX,
+                touchDragStart.offsetX + event.clientX - touchDragStart.x
+            ));
+            frameOffsetY = Math.max(-maxOffsetY, Math.min(
+                maxOffsetY,
+                touchDragStart.offsetY + event.clientY - touchDragStart.y
+            ));
+
+            magazineFrame.style.setProperty("--frame-offset-x", `${frameOffsetX}px`);
+            magazineFrame.style.setProperty("--frame-offset-y", `${frameOffsetY}px`);
+            updateFrameFromPointer(event);
+        });
+
+        magazineFrame.addEventListener("pointerup", (event) => {
             if (event.pointerType === "touch") {
                 touchFrameActive = false;
-                magazineSection.releasePointerCapture?.(event.pointerId);
+                touchDragStart = null;
+                if (magazineFrame.hasPointerCapture?.(event.pointerId)) {
+                    magazineFrame.releasePointerCapture(event.pointerId);
+                }
+                resetMagazineFrame();
             }
         });
-        magazineSection.addEventListener("pointercancel", () => {
+        magazineFrame.addEventListener("pointercancel", () => {
             touchFrameActive = false;
+            touchDragStart = null;
+            resetMagazineFrame();
         });
     }
 }
@@ -94,7 +204,7 @@ if (editionsList && editionImage) {
             return;
         }
 
-        editionImage.src = `Assets/Edizioni_passate/${cover}.png`;
+        editionImage.src = `Assets/Edizioni_passate/${cover}.jpg`;
         editionImage.alt = `Cover of edition ${row.cells[0].textContent.trim()}`;
     };
 
@@ -110,6 +220,11 @@ if (editionsList && editionImage) {
 
     const initialSelectedRow = editionsList.querySelector("tbody tr.selected");
     if (initialSelectedRow) selectEdition(initialSelectedRow);
+    let mobileActiveRow = initialSelectedRow && initialSelectedRow.dataset.cover
+        ? initialSelectedRow
+        : editionRows.find((row) => row.dataset.cover) || null;
+    let lastMobileScrollY = window.scrollY;
+    let mobileScrollDirection = 0;
 
     const restoreSelectedCover = () => {
         const selectedRow = editionsList.querySelector("tbody tr.selected");
@@ -120,29 +235,47 @@ if (editionsList && editionImage) {
         mobileEditionUpdatePending = false;
         if (!mobileEditionsMedia.matches || !editionFigure) return;
 
+        const currentScrollY = window.scrollY;
+        if (currentScrollY !== lastMobileScrollY) {
+            mobileScrollDirection = currentScrollY > lastMobileScrollY ? 1 : -1;
+            lastMobileScrollY = currentScrollY;
+        }
+
         const coverBottom = editionFigure.getBoundingClientRect().bottom;
         const activationBoundary = Math.max(
             coverBottom,
             editionHeader.getBoundingClientRect().bottom
         );
-        const visibleRows = Array.from(editionRows).filter((row) => {
-            if (!row.dataset.cover) return false;
-
+        const coverRows = Array.from(editionRows).filter((row) => row.dataset.cover);
+        const visibleRows = coverRows.filter((row) => {
             const bounds = row.getBoundingClientRect();
             return bounds.bottom > activationBoundary && bounds.top < window.innerHeight;
         });
-        const firstEditionRow = editionRows[0];
-        const firstEditionBounds = firstEditionRow && firstEditionRow.getBoundingClientRect();
-        const firstEditionIsVisibleBelowHeader = firstEditionBounds
-            && firstEditionBounds.top >= activationBoundary
-            && firstEditionBounds.top < window.innerHeight;
-        const firstRowIsUnderHeader = visibleRows.length > 0
-            && visibleRows[0].getBoundingClientRect().top < activationBoundary;
-        const activeRow = firstEditionIsVisibleBelowHeader
-            ? firstEditionRow
-            : firstRowIsUnderHeader
-                ? visibleRows[1] || visibleRows[0]
-                : visibleRows[0];
+
+        if (visibleRows.length === 0) return;
+        if (!mobileActiveRow || !visibleRows.includes(mobileActiveRow)) {
+            mobileActiveRow = visibleRows[0];
+        }
+
+        const activeIndex = coverRows.indexOf(mobileActiveRow);
+        const activeBounds = mobileActiveRow.getBoundingClientRect();
+        const previousRow = coverRows[activeIndex - 1];
+        const nextRow = coverRows[activeIndex + 1];
+        const hysteresis = 10;
+
+        if (mobileScrollDirection >= 0 && nextRow && activeBounds.bottom <= activationBoundary + hysteresis) {
+            const nextBounds = nextRow.getBoundingClientRect();
+            if (visibleRows.includes(nextRow) && nextBounds.top <= activationBoundary + hysteresis) {
+                mobileActiveRow = nextRow;
+            }
+        } else if (mobileScrollDirection <= 0 && previousRow) {
+            const previousBounds = previousRow.getBoundingClientRect();
+            if (previousBounds.top <= activationBoundary - hysteresis) {
+                mobileActiveRow = previousRow;
+            }
+        }
+
+        const activeRow = mobileActiveRow;
 
         if (activeRow && (
             !activeRow.classList.contains("selected")
