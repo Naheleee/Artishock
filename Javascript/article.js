@@ -36,6 +36,21 @@ transitionStyle.textContent = `
     .bottom-section {
         line-height: 1.3;
     }
+    h2.titolo {
+        font-size: 4rem !important;
+        line-height: 1 !important;
+        letter-spacing: -0.02em !important;
+    }
+    p.sottotitolo {
+        font-size: 2rem !important;
+        line-height: 1 !important;
+        letter-spacing: 0 !important;
+    }
+    p.testo {
+        font-size: 1rem !important;
+        line-height: 1.1 !important;
+        letter-spacing: 0 !important;
+    }
     @media (min-width: 1000px) {
         .bottom-section {
             position: absolute;
@@ -44,6 +59,9 @@ transitionStyle.textContent = `
             bottom: 30px;
             grid-column: span 12;
             align-self: end;
+        }
+        p.sottotitolo {
+            line-height: 1;
         }
     }
     .back-home .interlocalarrow {
