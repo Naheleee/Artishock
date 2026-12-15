@@ -236,7 +236,7 @@ img.immaginearticolo {
     position: relative;
     grid-column: span 12;
     z-index: 2;
-    margin-bottom: 30px;
+    margin-bottom: 0px;
 }
 
 .video-player {
