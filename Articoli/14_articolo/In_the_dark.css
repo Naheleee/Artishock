@@ -304,6 +304,14 @@ img.immaginearticolo {
     outline-offset: -3px;
 }
 
+.video-thumbnail[aria-disabled="true"] {
+    cursor: default;
+}
+
+.video-thumbnail[aria-disabled="true"] .video-play-icon {
+    opacity: 0.45;
+}
+
 .video-selector {
     position: absolute;
     top: 100%;

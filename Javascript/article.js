@@ -483,10 +483,21 @@ async function initArticlePage() {
         }
         const videoThumbnail = document.querySelector(".video-thumbnail img");
         if (videoThumbnail) {
-            if (typeof chapter.image !== "string" || !chapter.image.trim()) {
+            const chapterImages = Array.isArray(chapter.images)
+                ? chapter.images
+                : [chapter.image];
+            if (!chapterImages.length
+                || chapterImages.some((image) => typeof image !== "string" || !image.trim())) {
                 throw new Error("Article thumbnail image is missing.");
             }
-            videoThumbnail.src = new URL(chapter.image, siteRoot).href;
+            videoThumbnail.src = new URL(chapterImages[0], siteRoot).href;
+
+            const videoOptions = document.querySelectorAll("[data-video-select]");
+            videoOptions.forEach((option, index) => {
+                if (chapterImages[index]) {
+                    option.dataset.videoThumbnail = new URL(chapterImages[index], siteRoot).href;
+                }
+            });
         }
         document.title = chapter.title;
 
@@ -738,9 +749,10 @@ document.addEventListener("click", (event) => {
         const videoId = videoOption.getAttribute("data-video-id");
         const videoPlayer = document.querySelector("#video-player");
         const playButton = videoPlayer && videoPlayer.querySelector("[data-video-play]");
+        const videoThumbnail = videoPlayer && videoPlayer.querySelector(".video-thumbnail img");
         const videoSelector = videoOption.closest(".video-selector");
         const videoOptions = videoSelector && videoSelector.querySelectorAll("[data-video-select]");
-        if (!videoId || !playButton || !videoOptions) {
+        if (!playButton || !videoThumbnail || !videoOptions) {
             console.error("Could not select article video: video data is missing.");
             return;
         }
@@ -748,12 +760,24 @@ document.addEventListener("click", (event) => {
         videoOptions.forEach((option) => {
             option.setAttribute("aria-pressed", String(option === videoOption));
         });
-        playButton.setAttribute("data-video-id", videoId);
+        if (videoId) {
+            playButton.setAttribute("data-video-id", videoId);
+            playButton.removeAttribute("aria-disabled");
+        } else {
+            playButton.removeAttribute("data-video-id");
+            playButton.setAttribute("aria-disabled", "true");
+        }
+        const thumbnail = videoOption.dataset.videoThumbnail;
+        if (thumbnail) {
+            videoThumbnail.src = thumbnail;
+        }
         return;
     }
 
     const playButton = event.target.closest("[data-video-play]");
     if (playButton) {
+        if (playButton.getAttribute("aria-disabled") === "true") return;
+
         const overlay = document.querySelector(".video-overlay");
         const closeButton = overlay && overlay.querySelector(".video-overlay-close");
         const videoId = playButton.getAttribute("data-video-id");
