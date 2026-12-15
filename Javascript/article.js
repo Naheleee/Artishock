@@ -36,6 +36,16 @@ transitionStyle.textContent = `
     .bottom-section {
         line-height: 1.3;
     }
+    @media (min-width: 1000px) {
+        .bottom-section {
+            position: absolute;
+            left: 30px;
+            right: 30px;
+            bottom: 30px;
+            grid-column: span 12;
+            align-self: end;
+        }
+    }
     .back-home .interlocalarrow {
         font-size: 2rem;
         margin-left: 10px;
@@ -211,6 +221,11 @@ transitionStyle.textContent = `
         main {
             gap: 12px;
             padding: 20px;
+        }
+        .bottom-section {
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
         }
         img.immaginearticolo,
         .video-player {
