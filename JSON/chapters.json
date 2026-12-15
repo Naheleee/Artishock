@@ -1,7 +1,6 @@
 {
   "chapters": [{
       "chapter_number": 1,
-<<<<<<< Updated upstream
       "alt": "...",
       "title": "While others sleep",
       "description": "What happens at night, when almost the whole world is asleep? Andrea Ravo Mattoni, Stella Unicorn, and Sebastian Ordas tell us.",
@@ -10,18 +9,6 @@
       "text": "There are people who, by necessity, passion, or duty, carry out specific types of work at night. To explore this world, we interviewed a street artist, a drag queen, and a print technologist individuals and personalities who have worked, or continue to work, during the night hours. Through their experiences, a new reality emerges, one that often remains hidden from the eyes of those who are asleep at that time. Three distinct perspectives offer a glimpse into what it means to live and work when the rest of the world comes to a standstill.",
       "students": [{
           "name": "De Gennaro Carla"
-=======
-      "img": "images/chapter-1.jpg",
-      "alt": "...",
-      "title": "While others sleep",
-      "description": "What happens at night, when almost the whole world is asleep? Andrea Ravo Mattoni, Stella Unicorn, and Sebastian Ordas tell us.",
-      "page_range": "1-4",
-      "url": "Articoli/01_articolo/While_others_sleep.html",
-      "text": "There are people who, by necessity, passion, or duty, carry out specific types of work at night. To explore this world, we interviewed a street artist, a drag queen, and a print technologist—individuals and personalities who have worked, or continue to work, during the night hours. Through their experiences, a new reality emerges—one that often remains hidden from the eyes of those who are asleep at that time. Three distinct perspectives offer a glimpse into what it means to live and work when the rest of the world comes to a standstill.",
-      "students": [
-        {
-          "name": "Carla De Gennaro"
->>>>>>> Stashed changes
         },
         {
           "name": "Guante Elisabeth"
@@ -30,7 +17,6 @@
     },
     {
       "chapter_number": 2,
-<<<<<<< Updated upstream
       "alt": "...",
       "title": "In the dark we discover we’re relevant",
       "description": "Filipino-American designer and educator Lucille Tenazas, former AIGA president, bridges cultures and disciplines through design.",
@@ -42,21 +28,6 @@
         },
         {
           "name": "Maghetti Simone"
-=======
-      "img": "images/chapter-2.jpg",
-      "alt": "?",
-      "title": "In the dark we discover we’re relevant",
-      "description": "Lucille Tenazas is a Filipino-American graphic designer, educator and former AIGA president whose work brings together cultures, experiences and disciplines. She sees design as a continuous journey of discovery and connection.",
-      "page_range": "5-8",
-      "url": "Articoli/02_articolo/Into_the_Woods.html",
-      "text": "For Lucille, design is a process of collecting experiences, ideas and cultural influences, bringing together seemingly unrelated elements to create something meaningful. Shaped by a life across different countries and cultures, her approach reflects the idea of the designer as a cultural nomad: someone who observes, adapts and connects with different contexts. As both a designer and educator, she believes that design goes beyond producing visual outcomes; it is about thinking, questioning and building relationships. In an era increasingly shaped by artificial intelligence, she argues that intuition, curiosity and human sensitivity remain essential. Technology may change the tools, but the ability to think, observe and create meaningful connections is what keeps design alive.",
-      "students": [
-        {
-          "name": "Giada Balinzo"
-        },
-        {
-          "name": "Simone Maghetti"
->>>>>>> Stashed changes
         }
       ]
     },
@@ -265,10 +236,17 @@
       "alt": "...",
       "title": "In the dark",
       "image": "Articoli/14_articolo/14a_img1.jpg",
-      "images": [
-        "Articoli/14_articolo/14a_img1.jpg",
-        "Articoli/14_articolo/14a_img2.jpg",
-        "Articoli/14_articolo/14a_img3.jpg"
+      "videos": [
+        {
+          "id": "kRW5p1kvxDU",
+          "thumbnail": "Articoli/14_articolo/14a_img1.jpg"
+        },
+        {
+          "thumbnail": "Articoli/14_articolo/14a_img2.jpg"
+        },
+        {
+          "thumbnail": "Articoli/14_articolo/14a_img3.jpg"
+        }
       ],
       "description": "Beyond appearance, two faceless strangers connect through voices and questions, moving past first impressions and prejudice.",
       "page_range": "102-103",

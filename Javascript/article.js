@@ -498,19 +498,28 @@ async function initArticlePage() {
         }
         const videoThumbnail = document.querySelector(".video-thumbnail img");
         if (videoThumbnail) {
-            const chapterImages = Array.isArray(chapter.images)
-                ? chapter.images
-                : [chapter.image];
-            if (!chapterImages.length
-                || chapterImages.some((image) => typeof image !== "string" || !image.trim())) {
-                throw new Error("Article thumbnail image is missing.");
+            const chapterVideos = Array.isArray(chapter.videos)
+                ? chapter.videos
+                : [{ thumbnail: chapter.image }];
+            if (!chapterVideos.length
+                || chapterVideos.some((video) => (
+                    !video
+                    || typeof video.thumbnail !== "string"
+                    || !video.thumbnail.trim()
+                ))) {
+                throw new Error("Article video thumbnails are missing.");
             }
-            videoThumbnail.src = new URL(chapterImages[0], siteRoot).href;
+            videoThumbnail.src = new URL(chapterVideos[0].thumbnail, siteRoot).href;
 
             const videoOptions = document.querySelectorAll("[data-video-select]");
-            videoOptions.forEach((option, index) => {
-                if (chapterImages[index]) {
-                    option.dataset.videoThumbnail = new URL(chapterImages[index], siteRoot).href;
+            videoOptions.forEach((option) => {
+                const videoIndex = Number(option.dataset.videoIndex);
+                const video = chapterVideos[videoIndex];
+                if (video) {
+                    option.dataset.videoThumbnail = new URL(video.thumbnail, siteRoot).href;
+                    if (typeof video.id === "string" && video.id.trim()) {
+                        option.dataset.videoId = video.id;
+                    }
                 }
             });
         }
@@ -801,15 +810,11 @@ document.addEventListener("click", (event) => {
             return;
         }
 
-        const iframe = document.createElement("iframe");
-        iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&controls=1&playsinline=1&rel=0`;
-        iframe.title = "In the dark";
-        iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
-        overlay.insertBefore(iframe, closeButton);
         overlay.classList.add("is-visible");
         overlay.setAttribute("aria-hidden", "false");
         document.body.classList.add("video-overlay-open");
         closeButton.focus();
+        initializeArticleVideo(videoId);
         if (typeof overlay.requestFullscreen === "function") {
             overlay.requestFullscreen().catch((error) => {
                 console.error("Could not enter fullscreen mode for the video.", error);
@@ -821,6 +826,66 @@ document.addEventListener("click", (event) => {
     if (event.target.closest(".video-overlay-close")) {
         closeArticleVideo();
     }
+
+    const playbackButton = event.target.closest("[data-video-playback]");
+    if (playbackButton && articleVideoPlayer) {
+        const state = articleVideoPlayer.getPlayerState();
+        const isPlaying = state === window.YT.PlayerState.PLAYING || state === window.YT.PlayerState.BUFFERING;
+        playbackButton.setAttribute("aria-pressed", String(!isPlaying));
+        playbackButton.setAttribute("aria-label", isPlaying ? "Play video" : "Pause video");
+        if (isPlaying) {
+            articleVideoPlayer.pauseVideo();
+        } else {
+            articleVideoPlayer.playVideo();
+        }
+    }
+
+    const muteButton = event.target.closest("[data-video-mute]");
+    if (muteButton && articleVideoPlayer) {
+        const isMuted = articleVideoPlayer.isMuted();
+        muteButton.setAttribute("aria-pressed", String(!isMuted));
+        muteButton.setAttribute("aria-label", isMuted ? "Mute video" : "Unmute video");
+        if (isMuted) {
+            articleVideoPlayer.unMute();
+        } else {
+            articleVideoPlayer.mute();
+        }
+    }
+
+    const fullscreenButton = event.target.closest("[data-video-fullscreen]");
+    if (fullscreenButton) {
+        const overlay = document.querySelector(".video-overlay");
+        if (document.fullscreenElement === overlay) {
+            document.exitFullscreen().catch((error) => {
+                console.error("Could not exit fullscreen mode for the video.", error);
+            });
+        } else if (overlay && typeof overlay.requestFullscreen === "function") {
+            overlay.requestFullscreen().catch((error) => {
+                console.error("Could not enter fullscreen mode for the video.", error);
+            });
+        }
+    }
+});
+
+document.addEventListener("fullscreenchange", () => {
+    const fullscreenButton = document.querySelector("[data-video-fullscreen]");
+    if (!fullscreenButton) return;
+
+    const overlay = document.querySelector(".video-overlay");
+    const isFullscreen = document.fullscreenElement === overlay;
+    fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+    fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
+});
+
+document.addEventListener("input", (event) => {
+    const timeline = event.target.closest(".video-timeline");
+    if (!timeline || !articleVideoPlayer) return;
+
+    const duration = articleVideoPlayer.getDuration();
+    if (!duration) return;
+    const seekTime = Number(timeline.value) / 100 * duration;
+    articleVideoPlayer.seekTo(seekTime, true);
+    updateArticleVideoTimeline(articleVideoPlayer, seekTime);
 });
 
 document.addEventListener("keydown", (event) => {
@@ -835,8 +900,13 @@ function closeArticleVideo() {
 
     overlay.classList.remove("is-visible");
     overlay.setAttribute("aria-hidden", "true");
-    const iframe = overlay.querySelector("iframe");
-    if (iframe) iframe.remove();
+    articleVideoRequest += 1;
+    if (articleVideoPlayer) {
+        articleVideoPlayer.destroy();
+        articleVideoPlayer = null;
+    }
+    window.clearInterval(articleVideoTimer);
+    articleVideoTimer = null;
     document.body.classList.remove("video-overlay-open");
     const playButton = document.querySelector("[data-video-play]");
     if (playButton) playButton.focus();
@@ -845,4 +915,111 @@ function closeArticleVideo() {
             console.error("Could not exit fullscreen mode for the video.", error);
         });
     }
+}
+
+let articleVideoPlayer = null;
+let articleVideoRequest = 0;
+let youtubeApiPromise = null;
+let articleVideoTimer = null;
+
+function loadYouTubeApi() {
+    if (window.YT && typeof window.YT.Player === "function") {
+        return Promise.resolve(window.YT);
+    }
+    if (youtubeApiPromise) return youtubeApiPromise;
+
+    youtubeApiPromise = new Promise((resolve, reject) => {
+        const previousReadyHandler = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+            if (typeof previousReadyHandler === "function") previousReadyHandler();
+            resolve(window.YT);
+        };
+
+        const apiScript = document.createElement("script");
+        apiScript.src = "https://www.youtube.com/iframe_api";
+        apiScript.addEventListener("error", () => {
+            reject(new Error("Could not load the YouTube IFrame API."));
+        });
+        document.head.append(apiScript);
+    });
+
+    return youtubeApiPromise;
+}
+
+function initializeArticleVideo(videoId) {
+    const request = ++articleVideoRequest;
+    const embedHost = document.querySelector(".video-embed");
+    if (!embedHost) {
+        console.error("Could not initialize article video: player container is missing.");
+        return;
+    }
+
+    embedHost.replaceChildren();
+    const embed = document.createElement("div");
+    embedHost.append(embed);
+
+    loadYouTubeApi().then((youtube) => {
+        if (request !== articleVideoRequest) return;
+        articleVideoPlayer = new youtube.Player(embed, {
+            videoId,
+            playerVars: {
+                autoplay: 1,
+                controls: 0,
+                disablekb: 1,
+                playsinline: 1,
+                rel: 0
+            },
+            events: {
+                onReady: (event) => {
+                    event.target.playVideo();
+                    updateArticleVideoControls(event.target);
+                    window.clearInterval(articleVideoTimer);
+                    articleVideoTimer = window.setInterval(() => {
+                        if (articleVideoPlayer) updateArticleVideoTimeline(articleVideoPlayer);
+                    }, 250);
+                },
+                onStateChange: (event) => updateArticleVideoControls(event.target),
+                onError: (event) => {
+                    console.error(`Could not play article video (YouTube error ${event.data}).`);
+                }
+            }
+        });
+    }).catch((error) => {
+        console.error(error.message);
+    });
+}
+
+function updateArticleVideoControls(player) {
+    const playbackButton = document.querySelector("[data-video-playback]");
+    const muteButton = document.querySelector("[data-video-mute]");
+    if (!playbackButton || !muteButton) return;
+
+    const isPlaying = player.getPlayerState() === window.YT.PlayerState.PLAYING;
+    playbackButton.setAttribute("aria-label", isPlaying ? "Pause video" : "Play video");
+    playbackButton.setAttribute("aria-pressed", String(isPlaying));
+
+    const isMuted = player.isMuted();
+    muteButton.setAttribute("aria-label", isMuted ? "Unmute video" : "Mute video");
+    muteButton.setAttribute("aria-pressed", String(isMuted));
+}
+
+function updateArticleVideoTimeline(player, forcedTime) {
+    const timeline = document.querySelector(".video-timeline");
+    const timeLabel = document.querySelector("[data-video-time]");
+    if (!timeline || !timeLabel) return;
+
+    const duration = player.getDuration();
+    const currentTime = forcedTime ?? player.getCurrentTime();
+    const progress = duration ? Math.min(100, currentTime / duration * 100) : 0;
+    timeline.value = String(progress);
+    timeline.style.setProperty("--timeline-progress", `${progress}%`);
+    timeline.setAttribute("aria-valuetext", `${formatVideoTime(currentTime)} of ${formatVideoTime(duration)}`);
+    timeLabel.textContent = `${formatVideoTime(currentTime)} / ${formatVideoTime(duration)}`;
+}
+
+function formatVideoTime(seconds) {
+    const safeSeconds = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+    const minutes = Math.floor(safeSeconds / 60);
+    const remainingSeconds = safeSeconds % 60;
+    return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
 }
