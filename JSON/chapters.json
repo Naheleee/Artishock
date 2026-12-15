@@ -235,7 +235,12 @@
       "chapter_number": 14,
       "alt": "...",
       "title": "In the dark",
-      "image": "Articoli/14_articolo/14a_img1,.jpg",
+      "image": "Articoli/14_articolo/14a_img1.jpg",
+      "images": [
+        "Articoli/14_articolo/14a_img1.jpg",
+        "Articoli/14_articolo/14a_img2.jpg",
+        "Articoli/14_articolo/14a_img3.jpg"
+      ],
       "description": "Beyond appearance, two faceless strangers connect through voices and questions, moving past first impressions and prejudice.",
       "page_range": "102-103",
       "url": "Articoli/14_articolo/In_the_dark.html",
