@@ -52,6 +52,9 @@ transitionStyle.textContent = `
         letter-spacing: 0 !important;
     }
     @media (min-width: 1000px) {
+        main {
+            align-content: start;
+        }
         .bottom-section {
             position: absolute;
             left: 30px;
@@ -59,6 +62,13 @@ transitionStyle.textContent = `
             bottom: 30px;
             grid-column: span 12;
             align-self: end;
+        }
+        h2.titolo {
+            min-height: 1lh;
+        }
+        p.sottotitolo,
+        p.testo {
+            min-height: 13.2rem;
         }
         p.sottotitolo {
             line-height: 1;
