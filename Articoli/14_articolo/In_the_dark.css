@@ -274,18 +274,20 @@ img.immaginearticolo {
 .video-play-icon {
     position: relative;
     z-index: 1;
+    --play-icon-scale: 1;
     width: 64px;
     height: 64px;
     border-radius: 50%;
     background-color: var(--color-grey);
-    transition: background-color 200ms ease, scale 200ms ease;
+    transform: scale(var(--play-icon-scale));
+    transition: background-color 200ms ease, transform 200ms ease;
 }
 
 .video-thumbnail:hover .video-play-icon,
 .video-thumbnail:focus-visible .video-play-icon {
     background-color: var(--playbuttonbackground);
-    scale: 1.1;
-    transition: background-color 200ms ease, scale 200ms ease;
+    --play-icon-scale: 1.1;
+    transition: background-color 200ms ease, transform 200ms ease;
 }
 
 .video-play-icon::after {
