@@ -24,7 +24,22 @@
 
         <a class="back-home" href="../../index.html#section2-articles" aria-label="Back to homepage"><span class="interlocalarrow" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 12h15M13 5l7 7-7 7"></path></svg></span></a>
 
-        <img src="/Articoli/14_articolo/14a_img1,.jpg" alt="immaginearticolo" class="immaginearticolo" aria-hidden="true">
+        <div class="video-feature">
+            <div class="video-player" id="video-player">
+                <button class="video-thumbnail" type="button" data-video-play data-video-id="kRW5p1kvxDU" aria-label="Play In the dark video">
+                    <img alt="In the dark article image">
+                    <span class="video-play-icon" aria-hidden="true"></span>
+                </button>
+            </div>
+            <div class="video-selector" role="group" aria-label="Select a video">
+                <button class="video-selector-dot" type="button" data-video-select data-video-id="kRW5p1kvxDU" aria-label="Video 1" aria-pressed="true"></button>
+                <button class="video-selector-dot" type="button" data-video-select disabled aria-label="Video 2 (link not provided)" aria-pressed="false"></button>
+                <button class="video-selector-dot" type="button" data-video-select disabled aria-label="Video 3 (link not provided)" aria-pressed="false"></button>
+            </div>
+        </div>
+        <div class="video-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="In the dark video">
+            <button class="video-overlay-close" type="button" aria-label="Close video">×</button>
+        </div>
 
         <h2 class="col-12 titolo"></h2>
         <p class="col-6 sottotitolo"></p>

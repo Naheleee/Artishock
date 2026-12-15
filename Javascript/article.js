@@ -189,7 +189,8 @@ transitionStyle.textContent = `
             gap: 4px;
             padding: 20px;
         }
-        img.immaginearticolo {
+        img.immaginearticolo,
+        .video-player {
             max-height: 14vh;
         }
         h2.titolo {
@@ -211,7 +212,8 @@ transitionStyle.textContent = `
             gap: 12px;
             padding: 20px;
         }
-        img.immaginearticolo {
+        img.immaginearticolo,
+        .video-player {
             max-height: 40vh;
         }
         h2.titolo {
@@ -479,6 +481,13 @@ async function initArticlePage() {
             articleText.textContent = chapter.text;
             setupArticleTextScroll(articleText);
         }
+        const videoThumbnail = document.querySelector(".video-thumbnail img");
+        if (videoThumbnail) {
+            if (typeof chapter.image !== "string" || !chapter.image.trim()) {
+                throw new Error("Article thumbnail image is missing.");
+            }
+            videoThumbnail.src = new URL(chapter.image, siteRoot).href;
+        }
         document.title = chapter.title;
 
         const chapterIndex = data.chapters.indexOf(chapter);
@@ -720,3 +729,81 @@ document.addEventListener("wheel", (event) => {
 });
 
 initArticlePage();
+
+document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+
+    const videoOption = event.target.closest("[data-video-select]");
+    if (videoOption) {
+        const videoId = videoOption.getAttribute("data-video-id");
+        const videoPlayer = document.querySelector("#video-player");
+        const playButton = videoPlayer && videoPlayer.querySelector("[data-video-play]");
+        const videoSelector = videoOption.closest(".video-selector");
+        const videoOptions = videoSelector && videoSelector.querySelectorAll("[data-video-select]");
+        if (!videoId || !playButton || !videoOptions) {
+            console.error("Could not select article video: video data is missing.");
+            return;
+        }
+
+        videoOptions.forEach((option) => {
+            option.setAttribute("aria-pressed", String(option === videoOption));
+        });
+        playButton.setAttribute("data-video-id", videoId);
+        return;
+    }
+
+    const playButton = event.target.closest("[data-video-play]");
+    if (playButton) {
+        const overlay = document.querySelector(".video-overlay");
+        const closeButton = overlay && overlay.querySelector(".video-overlay-close");
+        const videoId = playButton.getAttribute("data-video-id");
+        if (!overlay || !closeButton || !videoId) {
+            console.error("Could not open article video: player data is missing.");
+            return;
+        }
+
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&controls=1&playsinline=1&rel=0`;
+        iframe.title = "In the dark";
+        iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+        overlay.insertBefore(iframe, closeButton);
+        overlay.classList.add("is-visible");
+        overlay.setAttribute("aria-hidden", "false");
+        document.body.classList.add("video-overlay-open");
+        closeButton.focus();
+        if (typeof overlay.requestFullscreen === "function") {
+            overlay.requestFullscreen().catch((error) => {
+                console.error("Could not enter fullscreen mode for the video.", error);
+            });
+        }
+        return;
+    }
+
+    if (event.target.closest(".video-overlay-close")) {
+        closeArticleVideo();
+    }
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+        closeArticleVideo();
+    }
+});
+
+function closeArticleVideo() {
+    const overlay = document.querySelector(".video-overlay.is-visible");
+    if (!overlay) return;
+
+    overlay.classList.remove("is-visible");
+    overlay.setAttribute("aria-hidden", "true");
+    const iframe = overlay.querySelector("iframe");
+    if (iframe) iframe.remove();
+    document.body.classList.remove("video-overlay-open");
+    const playButton = document.querySelector("[data-video-play]");
+    if (playButton) playButton.focus();
+    if (document.fullscreenElement === overlay) {
+        document.exitFullscreen().catch((error) => {
+            console.error("Could not exit fullscreen mode for the video.", error);
+        });
+    }
+}
