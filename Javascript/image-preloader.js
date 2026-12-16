@@ -45,20 +45,21 @@ const siteImagePaths = [
     "Assets/Edizioni_passate/AC20.jpg",
     "Assets/Edizioni_passate/AS24.jpg",
     "Assets/Edizioni_passate/SE22.jpg",
-    "Assets/Edizioni_passate/SE23.jpg",
-    ...Array.from(
-        { length: 24 },
-        (_, index) => `Assets/Frames_magazine/${String(index + 1).padStart(4, "0")}.png`
-    )
+    "Assets/Edizioni_passate/SE23.jpg"
 ];
 
-function preloadImages(siteRoot) {
+const magazineFramePaths = Array.from(
+    { length: 24 },
+    (_, index) => `Assets/Frames_magazine/${String(index + 1).padStart(4, "0")}.png`
+);
+
+function preloadImages(siteRoot, imagePaths, fetchPriority, workerLimit) {
     const loadedImageUrls = new Set(
         Array.from(document.images)
             .filter((image) => image.complete && image.naturalWidth > 0)
             .map((image) => image.currentSrc)
     );
-    const imageUrls = siteImagePaths
+    const imageUrls = imagePaths
         .map((path) => new URL(path, siteRoot).href)
         .filter((url) => !loadedImageUrls.has(url));
     let nextImageIndex = 0;
@@ -71,7 +72,7 @@ function preloadImages(siteRoot) {
         return new Promise((resolve) => {
             const image = new Image();
             image.decoding = "async";
-            image.fetchPriority = "low";
+            image.fetchPriority = fetchPriority;
             image.onload = () => {
                 if (typeof image.decode !== "function") {
                     resolve();
@@ -91,7 +92,7 @@ function preloadImages(siteRoot) {
         });
     };
 
-    const workerCount = Math.min(3, imageUrls.length);
+    const workerCount = Math.min(workerLimit, imageUrls.length);
     return Promise.all(Array.from({ length: workerCount }, async () => {
         while (nextImageIndex < imageUrls.length) {
             await loadNextImage();
@@ -100,23 +101,31 @@ function preloadImages(siteRoot) {
 }
 
 function startPreloading(siteRoot) {
-    const start = () => {
-        preloadImages(siteRoot).catch((error) => {
-            console.error("Background image preloading failed.", error);
-        });
+    preloadImages(siteRoot, magazineFramePaths, "high", 6).catch((error) => {
+        console.error("Magazine frame preloading failed.", error);
+    });
+
+    const startBackgroundPreloading = () => {
+        const start = () => {
+            preloadImages(siteRoot, siteImagePaths, "low", 3).catch((error) => {
+                console.error("Background image preloading failed.", error);
+            });
+        };
+
+        if (typeof window.requestIdleCallback === "function") {
+            window.requestIdleCallback(start, { timeout: 2000 });
+        } else {
+            window.setTimeout(start, 1000);
+        }
     };
 
-    if (typeof window.requestIdleCallback === "function") {
-        window.requestIdleCallback(start, { timeout: 2000 });
+    if (document.readyState === "complete") {
+        startBackgroundPreloading();
     } else {
-        window.setTimeout(start, 1000);
+        window.addEventListener("load", startBackgroundPreloading, { once: true });
     }
 }
 
 const preloaderScript = document.currentScript;
 const siteRoot = new URL(preloaderScript.dataset.siteRoot);
-if (document.readyState === "complete") {
-    startPreloading(siteRoot);
-} else {
-    window.addEventListener("load", () => startPreloading(siteRoot), { once: true });
-}
+startPreloading(siteRoot);

@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <link rel="icon" type="image/png" href="Assets/Images/favicon.png">
+    <link rel="preload" as="image" href="Assets/Frames_magazine/0012.png" fetchpriority="high">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="stylesheet" href="CSS/style.css">
     <title>Artishock! Magazine</title>
@@ -41,7 +42,8 @@
                 <span></span><span></span><span></span><span></span>
             </div>
             <img class="magazine-frame" src="Assets/Frames_magazine/0012.png"
-                alt="Artishock magazine frame 12" aria-hidden="true">
+                alt="Artishock magazine frame 12" aria-hidden="true" fetchpriority="high" loading="eager"
+                decoding="async">
             <h3 class="col-3 introduzione">Artishock! Magazine<br>SUPSI CV<br>
                 <div class="flex">
                     <span class="arrow-detail-1" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path
