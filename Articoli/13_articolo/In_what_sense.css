@@ -233,6 +233,41 @@ img.immaginearticolo {
     background-color: var(--color-grey);
 }
 
+.video-overlay-content {
+    max-width: calc(100vw - 60px);
+    margin: 0 auto;
+}
+
+.video-overlay-content .video-embed {
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 64px);
+    aspect-ratio: 16 / 9;
+    align-self: center;
+}
+
+.video-overlay-content .video-embed iframe {
+    height: 100%;
+}
+
+.video-overlay:fullscreen .video-overlay-content,
+.video-overlay:-webkit-full-screen .video-overlay-content {
+    max-width: none;
+}
+
+.video-overlay:fullscreen .video-overlay-content .video-embed,
+.video-overlay:-webkit-full-screen .video-overlay-content .video-embed {
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+}
+
+@media (max-width: 999px) {
+    .video-overlay-content {
+        max-width: calc(100vw - 40px);
+    }
+}
+
 h2.titolo {
     font-family: 'Ronzino-Medium', sans-serif;
     font-size: clamp(2rem, 5vw, 4rem);
