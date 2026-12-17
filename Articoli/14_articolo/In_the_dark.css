@@ -490,8 +490,16 @@ body.video-overlay-open {
 }
 
 .video-overlay-close {
-    color: var(--color-black);
-    background: var(--color-pink);
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    color: var(--color-white);
+    background: var(--color-grey);
+}
+
+.video-overlay-close svg {
+    width: 20px;
+    height: 20px;
 }
 
 .video-overlay-bottom-controls {
@@ -661,14 +669,26 @@ body.video-overlay-open {
 
 @media (max-width: 999px) {
     .video-overlay-bottom-controls {
+        flex-wrap: wrap;
         gap: 6px;
         padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+    }
+
+    .video-timeline {
+        order: -1;
+        flex: 0 0 100%;
+        margin: 0 0 6px;
+    }
+
+    .video-volume-control {
+        display: none;
     }
 
     .video-time {
         min-width: 82px;
         font-size: 0.75rem;
     }
+
 }
 
 h2.titolo {

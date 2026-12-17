@@ -908,23 +908,28 @@ async function enterArticleVideoFullscreen(overlay) {
     const isMobile = window.matchMedia("(max-width: 999px)").matches;
     const isPortrait = window.innerHeight > window.innerWidth;
     const iframe = articleVideoPlayer?.getIframe?.();
-    const target = isMobile && iframe ? iframe : overlay;
+    const targets = isMobile
+        ? [iframe, document.documentElement, overlay].filter(Boolean)
+        : [overlay];
     let nativeFullscreenEntered = false;
 
-    const fullscreenMethods = [
-        target.requestFullscreen,
-        target.webkitRequestFullscreen,
-        target.webkitEnterFullscreen
-    ].filter((method) => typeof method === "function");
+    for (const target of targets) {
+        const fullscreenMethods = [
+            target.requestFullscreen,
+            target.webkitRequestFullscreen,
+            target.webkitEnterFullscreen
+        ].filter((method) => typeof method === "function");
 
-    for (const method of fullscreenMethods) {
-        try {
-            await method.call(target);
-            nativeFullscreenEntered = true;
-            break;
-        } catch (error) {
-            console.warn("Could not use native fullscreen method.", error);
+        for (const method of fullscreenMethods) {
+            try {
+                await method.call(target);
+                nativeFullscreenEntered = true;
+                break;
+            } catch (error) {
+                console.warn("Could not use native fullscreen method.", error);
+            }
         }
+        if (nativeFullscreenEntered) break;
     }
 
     if (!nativeFullscreenEntered) {
@@ -963,8 +968,10 @@ function isArticleVideoFullscreen(overlay) {
     const iframe = articleVideoPlayer?.getIframe?.();
     return document.fullscreenElement === overlay
         || document.fullscreenElement === iframe
+        || document.fullscreenElement === document.documentElement
         || document.webkitFullscreenElement === overlay
         || document.webkitFullscreenElement === iframe
+        || document.webkitFullscreenElement === document.documentElement
         || overlay?.classList.contains("mobile-landscape-fallback");
 }
 
@@ -976,18 +983,36 @@ function updateArticleVideoFullscreenControlFromDocument() {
 }
 
 window.addEventListener("orientationchange", () => {
-    if (window.innerWidth <= window.innerHeight) return;
+    window.setTimeout(handleArticleVideoOrientation, 200);
+});
+
+window.addEventListener("resize", () => {
+    window.clearTimeout(articleVideoOrientationTimer);
+    articleVideoOrientationTimer = window.setTimeout(handleArticleVideoOrientation, 200);
+});
+
+async function handleArticleVideoOrientation() {
+    if (!window.matchMedia("(max-width: 999px)").matches) return;
 
     const overlay = document.querySelector(".video-overlay");
-    if (overlay) {
-        overlay.classList.remove("mobile-landscape-fallback");
-        const content = overlay.querySelector(".video-overlay-content");
-        ["position", "inset", "width", "height", "transform"].forEach((property) => {
-            content?.style.removeProperty(property);
-        });
-        updateArticleVideoFullscreenControl(isArticleVideoFullscreen(overlay));
+    if (!overlay?.classList.contains("is-visible")) return;
+
+    const isLandscape = window.innerWidth > window.innerHeight;
+    const isFullscreen = isArticleVideoFullscreen(overlay);
+    if (isLandscape && !isFullscreen) {
+        try {
+            await enterArticleVideoFullscreen(overlay);
+        } catch (error) {
+            console.error("Could not enter fullscreen mode for the video.", error);
+        }
+    } else if (!isLandscape && isFullscreen) {
+        try {
+            await exitArticleVideoFullscreen();
+        } catch (error) {
+            console.error("Could not exit fullscreen mode for the video.", error);
+        }
     }
-});
+}
 
 async function exitArticleVideoFullscreen() {
     if (window.screen?.orientation
@@ -1070,6 +1095,8 @@ function closeArticleVideo() {
     articleVideoTimer = null;
     window.clearTimeout(articleVideoControlsTimer);
     articleVideoControlsTimer = null;
+    window.clearTimeout(articleVideoOrientationTimer);
+    articleVideoOrientationTimer = null;
     overlay.classList.remove("controls-hidden", "mobile-landscape-fallback");
     const content = overlay.querySelector(".video-overlay-content");
     ["position", "inset", "width", "height", "transform"].forEach((property) => {
@@ -1092,6 +1119,7 @@ let articleVideoRequest = 0;
 let youtubeApiPromise = null;
 let articleVideoTimer = null;
 let articleVideoControlsTimer = null;
+let articleVideoOrientationTimer = null;
 let articleCaptionsEnabled = false;
 let articleCaptionsModuleReady = false;
 
@@ -1145,6 +1173,8 @@ function initializeArticleVideo(videoId) {
             },
             events: {
                 onReady: (event) => {
+                    const iframe = event.target.getIframe();
+                    iframe.setAttribute("allow", "fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
                     event.target.playVideo();
                     if (typeof event.target.loadModule === "function") {
                         event.target.loadModule("captions");
