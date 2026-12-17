@@ -901,41 +901,49 @@ document.addEventListener("click", (event) => {
     }
 });
 
-document.addEventListener("fullscreenchange", () => {
-    const fullscreenButton = document.querySelector("[data-video-fullscreen]");
-    if (!fullscreenButton) return;
-
-    const overlay = document.querySelector(".video-overlay");
-    const isFullscreen = isArticleVideoFullscreen(overlay);
-    fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
-    fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
-});
+document.addEventListener("fullscreenchange", updateArticleVideoFullscreenControlFromDocument);
+document.addEventListener("webkitfullscreenchange", updateArticleVideoFullscreenControlFromDocument);
 
 async function enterArticleVideoFullscreen(overlay) {
     const isMobile = window.matchMedia("(max-width: 999px)").matches;
     const isPortrait = window.innerHeight > window.innerWidth;
+    const iframe = articleVideoPlayer?.getIframe?.();
+    const target = isMobile && iframe ? iframe : overlay;
+    let nativeFullscreenEntered = false;
 
-    if (typeof overlay.requestFullscreen === "function") {
-        await overlay.requestFullscreen();
-    } else if (typeof overlay.webkitRequestFullscreen === "function") {
-        await overlay.webkitRequestFullscreen();
-    } else if (isMobile && isPortrait) {
-        applyMobileLandscapeFallback(overlay);
-        updateArticleVideoFullscreenControl(true);
-        return;
+    const fullscreenMethods = [
+        target.requestFullscreen,
+        target.webkitRequestFullscreen,
+        target.webkitEnterFullscreen
+    ].filter((method) => typeof method === "function");
+
+    for (const method of fullscreenMethods) {
+        try {
+            await method.call(target);
+            nativeFullscreenEntered = true;
+            break;
+        } catch (error) {
+            console.warn("Could not use native fullscreen method.", error);
+        }
     }
 
-    if (isMobile
+    if (!nativeFullscreenEntered) {
+        if (isMobile && isPortrait) {
+            applyMobileLandscapeFallback(overlay);
+            updateArticleVideoFullscreenControl(true);
+            return;
+        }
+        throw new Error("Native fullscreen is unavailable.");
+    }
+
+    if (nativeFullscreenEntered && isMobile
         && window.screen?.orientation
         && typeof window.screen.orientation.lock === "function") {
         try {
             await window.screen.orientation.lock("landscape");
         } catch (error) {
             console.warn("Could not lock video orientation to landscape.", error);
-            if (isPortrait) applyMobileLandscapeFallback(overlay);
         }
-    } else if (isMobile && isPortrait) {
-        applyMobileLandscapeFallback(overlay);
     }
 }
 
@@ -952,9 +960,19 @@ function applyMobileLandscapeFallback(overlay) {
 }
 
 function isArticleVideoFullscreen(overlay) {
+    const iframe = articleVideoPlayer?.getIframe?.();
     return document.fullscreenElement === overlay
+        || document.fullscreenElement === iframe
         || document.webkitFullscreenElement === overlay
+        || document.webkitFullscreenElement === iframe
         || overlay?.classList.contains("mobile-landscape-fallback");
+}
+
+function updateArticleVideoFullscreenControlFromDocument() {
+    const overlay = document.querySelector(".video-overlay");
+    if (!overlay) return;
+
+    updateArticleVideoFullscreenControl(isArticleVideoFullscreen(overlay));
 }
 
 window.addEventListener("orientationchange", () => {
@@ -1040,6 +1058,7 @@ function closeArticleVideo() {
     const overlay = document.querySelector(".video-overlay.is-visible");
     if (!overlay) return;
 
+    const wasFullscreen = isArticleVideoFullscreen(overlay);
     overlay.classList.remove("is-visible");
     overlay.setAttribute("aria-hidden", "true");
     articleVideoRequest += 1;
@@ -1061,7 +1080,7 @@ function closeArticleVideo() {
     document.body.classList.remove("video-overlay-open");
     const playButton = document.querySelector("[data-video-play]");
     if (playButton) playButton.focus();
-    if (isArticleVideoFullscreen(overlay)) {
+    if (wasFullscreen) {
         exitArticleVideoFullscreen().catch((error) => {
             console.error("Could not exit fullscreen mode for the video.", error);
         });
