@@ -1,4 +1,18 @@
 const transitionStyle = document.createElement("style");
+const isIOSSafari = detectIOSSafari();
+
+if (isIOSSafari) {
+    document.documentElement.classList.add("is-ios-safari");
+}
+
+function detectIOSSafari() {
+    const userAgent = navigator.userAgent;
+    const isIOS = /iPad|iPhone|iPod/.test(userAgent)
+        || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isSafari = /Safari/.test(userAgent)
+        && !/(CriOS|FxiOS|EdgiOS|OPiOS)/.test(userAgent);
+    return isIOS && isSafari;
+}
 
 const imagePreloaderScript = document.createElement("script");
 imagePreloaderScript.src = new URL("image-preloader.js", document.currentScript.src).href;
@@ -994,6 +1008,7 @@ window.addEventListener("resize", () => {
 });
 
 async function handleArticleVideoOrientation() {
+    if (isIOSSafari) return;
     if (!window.matchMedia("(max-width: 999px)").matches) return;
 
     const overlay = document.querySelector(".video-overlay");
@@ -1168,9 +1183,10 @@ function initializeArticleVideo(videoId) {
             playerVars: {
                 autoplay: 1,
                 cc_lang_pref: "it",
-                controls: 0,
-                disablekb: 1,
-                playsinline: 1,
+                controls: isIOSSafari ? 1 : 0,
+                disablekb: isIOSSafari ? 0 : 1,
+                fs: isIOSSafari ? 1 : 0,
+                playsinline: isIOSSafari ? 0 : 1,
                 rel: 0
             },
             events: {

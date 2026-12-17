@@ -402,6 +402,18 @@ img.immaginearticolo {
     grid-template-rows: 64px minmax(0, 1fr) 64px;
 }
 
+html.is-ios-safari .video-overlay-content {
+    grid-template-rows: 64px minmax(0, 1fr) 0;
+}
+
+html.is-ios-safari .video-overlay-bottom-controls {
+    display: none;
+}
+
+html.is-ios-safari .video-embed iframe {
+    pointer-events: auto;
+}
+
 .video-overlay.is-visible {
     visibility: visible;
     opacity: 1;
