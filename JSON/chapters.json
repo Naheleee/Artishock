@@ -233,6 +233,23 @@
       "description": "Three voices sharing darkness experienced firsthand. The absence of light through listening and storytelling.",
       "page_range": "95-101",
       "url": "Articoli/13_articolo/In_what_sense.html",
+      "videos": [
+        {
+          "id": "WGUXQ-j2ADI",
+          "thumbnail": "Articoli/13_articolo/13a_img1.jpg",
+          "mobileThumbnail": "Articoli/13_articolo/13b_img1.jpg"
+        },
+        {
+          "id": "hhuvCHBBEzU",
+          "thumbnail": "Articoli/13_articolo/13a_img2.jpg",
+          "mobileThumbnail": "Articoli/13_articolo/13b_img2.jpg"
+        },
+        {
+          "id": "bPbL2KT1UTE",
+          "thumbnail": "Articoli/13_articolo/13a_img3.jpg",
+          "mobileThumbnail": "Articoli/13_articolo/13b_img3.jpg"
+        }
+      ],
       "text": "What happens when darkness stops being a limitation and becomes a different way of experiencing the world? In three interviews, Gabriele, Corinne, and Tamara share how everyday life is perceived and navigated when your eyes are no longer leading the way. From scuba diving in Bali to the swish of skates on the ice followed from the stands of a hockey rink, all the way to the visual memory of someone who reconstructs spaces through memories and sounds. Three stories of independence and new perspectives, discovering in what sense, and with which senses, we can inhabit reality.",
       "students": [{
           "name": "Baggi Alice"
