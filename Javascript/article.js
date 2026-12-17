@@ -322,7 +322,9 @@ async function loadChapterData() {
     if (chapterData) return chapterData;
 
     const siteRoot = new URL("../../", document.baseURI);
-    const response = await fetch(new URL("JSON/chapters.json", siteRoot));
+    const response = await fetch(new URL("JSON/chapters.json", siteRoot), {
+        cache: "no-cache"
+    });
     if (!response.ok) {
         throw new Error(`Could not load chapters: ${response.status}`);
     }
@@ -843,8 +845,11 @@ document.addEventListener("click", (event) => {
         document.body.classList.add("video-overlay-open");
         closeButton.focus();
         initializeArticleVideo(videoId);
-        if (typeof overlay.requestFullscreen === "function") {
-            overlay.requestFullscreen().catch((error) => {
+        resetArticleVideoControlsTimer();
+        if (typeof overlay.requestFullscreen === "function"
+            || typeof overlay.webkitRequestFullscreen === "function"
+            || window.matchMedia("(max-width: 999px)").matches) {
+            enterArticleVideoFullscreen(overlay).catch((error) => {
                 console.error("Could not enter fullscreen mode for the video.", error);
             });
         }
@@ -855,17 +860,15 @@ document.addEventListener("click", (event) => {
         closeArticleVideo();
     }
 
+    const videoEmbed = event.target.closest(".video-embed");
+    if (videoEmbed && articleVideoPlayer) {
+        toggleArticleVideoPlayback();
+        return;
+    }
+
     const playbackButton = event.target.closest("[data-video-playback]");
     if (playbackButton && articleVideoPlayer) {
-        const state = articleVideoPlayer.getPlayerState();
-        const isPlaying = state === window.YT.PlayerState.PLAYING || state === window.YT.PlayerState.BUFFERING;
-        playbackButton.setAttribute("aria-pressed", String(!isPlaying));
-        playbackButton.setAttribute("aria-label", isPlaying ? "Play video" : "Pause video");
-        if (isPlaying) {
-            articleVideoPlayer.pauseVideo();
-        } else {
-            articleVideoPlayer.playVideo();
-        }
+        toggleArticleVideoPlayback();
     }
 
     const muteButton = event.target.closest("[data-video-mute]");
@@ -878,17 +881,27 @@ document.addEventListener("click", (event) => {
         } else {
             articleVideoPlayer.mute();
         }
+        muteButton.closest(".video-volume-control").classList.toggle("is-visible");
+    }
+
+    const captionsButton = event.target.closest("[data-video-captions]");
+    if (captionsButton && articleVideoPlayer) {
+        const enableCaptions = captionsButton.getAttribute("aria-pressed") !== "true";
+        setArticleVideoCaptions(enableCaptions);
     }
 
     const fullscreenButton = event.target.closest("[data-video-fullscreen]");
     if (fullscreenButton) {
         const overlay = document.querySelector(".video-overlay");
-        if (document.fullscreenElement === overlay) {
-            document.exitFullscreen().catch((error) => {
+        if (isArticleVideoFullscreen(overlay)) {
+            exitArticleVideoFullscreen().catch((error) => {
                 console.error("Could not exit fullscreen mode for the video.", error);
             });
-        } else if (overlay && typeof overlay.requestFullscreen === "function") {
-            overlay.requestFullscreen().catch((error) => {
+        } else if (overlay
+            && (typeof overlay.requestFullscreen === "function"
+                || typeof overlay.webkitRequestFullscreen === "function"
+                || window.matchMedia("(max-width: 999px)").matches)) {
+            enterArticleVideoFullscreen(overlay).catch((error) => {
                 console.error("Could not enter fullscreen mode for the video.", error);
             });
         }
@@ -900,12 +913,83 @@ document.addEventListener("fullscreenchange", () => {
     if (!fullscreenButton) return;
 
     const overlay = document.querySelector(".video-overlay");
-    const isFullscreen = document.fullscreenElement === overlay;
+    const isFullscreen = isArticleVideoFullscreen(overlay);
     fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
     fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
 });
 
+async function enterArticleVideoFullscreen(overlay) {
+    if (typeof overlay.requestFullscreen === "function") {
+        await overlay.requestFullscreen();
+    } else if (typeof overlay.webkitRequestFullscreen === "function") {
+        await overlay.webkitRequestFullscreen();
+    } else if (window.matchMedia("(max-width: 999px)").matches) {
+        overlay.classList.add("mobile-landscape-fallback");
+        updateArticleVideoFullscreenControl(true);
+        return;
+    }
+
+    if (window.matchMedia("(max-width: 999px)").matches
+        && window.screen?.orientation
+        && typeof window.screen.orientation.lock === "function") {
+        try {
+            await window.screen.orientation.lock("landscape");
+        } catch (error) {
+            console.warn("Could not lock video orientation to landscape.", error);
+            overlay.classList.add("mobile-landscape-fallback");
+        }
+    } else if (window.matchMedia("(max-width: 999px)").matches) {
+        overlay.classList.add("mobile-landscape-fallback");
+    }
+}
+
+function isArticleVideoFullscreen(overlay) {
+    return document.fullscreenElement === overlay
+        || document.webkitFullscreenElement === overlay;
+}
+
+async function exitArticleVideoFullscreen() {
+    if (window.screen?.orientation
+        && typeof window.screen.orientation.unlock === "function") {
+        window.screen.orientation.unlock();
+    }
+    if (typeof document.exitFullscreen === "function") {
+        await document.exitFullscreen();
+    } else if (typeof document.webkitExitFullscreen === "function") {
+        document.webkitExitFullscreen();
+    }
+    const overlay = document.querySelector(".video-overlay");
+    if (overlay) overlay.classList.remove("mobile-landscape-fallback");
+    updateArticleVideoFullscreenControl(false);
+}
+
+function updateArticleVideoFullscreenControl(isFullscreen) {
+    const fullscreenButton = document.querySelector("[data-video-fullscreen]");
+    if (!fullscreenButton) return;
+
+    fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+    fullscreenButton.setAttribute("aria-label", isFullscreen
+        ? "Exit fullscreen"
+        : "Enter fullscreen");
+}
+
 document.addEventListener("input", (event) => {
+    const volumeSlider = event.target.closest(".video-volume");
+    if (volumeSlider && articleVideoPlayer) {
+        const volume = Number(volumeSlider.value);
+        articleVideoPlayer.setVolume(volume);
+        if (volume > 0) {
+            articleVideoPlayer.unMute();
+        } else {
+            articleVideoPlayer.mute();
+        }
+        updateArticleVideoControls(articleVideoPlayer);
+        volumeSlider.value = String(volume);
+        volumeSlider.style.setProperty("--volume-progress", `${volume}%`);
+        volumeSlider.setAttribute("aria-valuetext", `${volume}%`);
+        return;
+    }
+
     const timeline = event.target.closest(".video-timeline");
     if (!timeline || !articleVideoPlayer) return;
 
@@ -935,11 +1019,16 @@ function closeArticleVideo() {
     }
     window.clearInterval(articleVideoTimer);
     articleVideoTimer = null;
+    window.clearTimeout(articleVideoControlsTimer);
+    articleVideoControlsTimer = null;
+    overlay.classList.remove("controls-hidden", "mobile-landscape-fallback");
+    articleCaptionsEnabled = false;
+    articleCaptionsModuleReady = false;
     document.body.classList.remove("video-overlay-open");
     const playButton = document.querySelector("[data-video-play]");
     if (playButton) playButton.focus();
-    if (document.fullscreenElement === overlay) {
-        document.exitFullscreen().catch((error) => {
+    if (isArticleVideoFullscreen(overlay)) {
+        exitArticleVideoFullscreen().catch((error) => {
             console.error("Could not exit fullscreen mode for the video.", error);
         });
     }
@@ -949,6 +1038,9 @@ let articleVideoPlayer = null;
 let articleVideoRequest = 0;
 let youtubeApiPromise = null;
 let articleVideoTimer = null;
+let articleVideoControlsTimer = null;
+let articleCaptionsEnabled = false;
+let articleCaptionsModuleReady = false;
 
 function loadYouTubeApi() {
     if (window.YT && typeof window.YT.Player === "function") {
@@ -992,6 +1084,7 @@ function initializeArticleVideo(videoId) {
             videoId,
             playerVars: {
                 autoplay: 1,
+                cc_lang_pref: "it",
                 controls: 0,
                 disablekb: 1,
                 playsinline: 1,
@@ -1000,6 +1093,9 @@ function initializeArticleVideo(videoId) {
             events: {
                 onReady: (event) => {
                     event.target.playVideo();
+                    if (typeof event.target.loadModule === "function") {
+                        event.target.loadModule("captions");
+                    }
                     updateArticleVideoControls(event.target);
                     window.clearInterval(articleVideoTimer);
                     articleVideoTimer = window.setInterval(() => {
@@ -1007,6 +1103,17 @@ function initializeArticleVideo(videoId) {
                     }, 250);
                 },
                 onStateChange: (event) => updateArticleVideoControls(event.target),
+                onApiChange: (event) => {
+                    try {
+                        const captionOptions = event.target.getOptions("captions");
+                        if (Array.isArray(captionOptions) && captionOptions.includes("track")) {
+                            articleCaptionsModuleReady = true;
+                            setArticleVideoCaptions(articleCaptionsEnabled);
+                        }
+                    } catch (error) {
+                        console.error("Could not load video subtitles.", error);
+                    }
+                },
                 onError: (event) => {
                     console.error(`Could not play article video (YouTube error ${event.data}).`);
                 }
@@ -1029,7 +1136,77 @@ function updateArticleVideoControls(player) {
     const isMuted = player.isMuted();
     muteButton.setAttribute("aria-label", isMuted ? "Unmute video" : "Mute video");
     muteButton.setAttribute("aria-pressed", String(isMuted));
+
+    updateArticleVideoVolume(player);
+    updateArticleVideoCaptionControl();
 }
+
+function updateArticleVideoVolume(player) {
+    const volumeSlider = document.querySelector(".video-volume");
+    if (!volumeSlider) return;
+
+    const volume = player.isMuted() ? 0 : player.getVolume();
+    volumeSlider.value = String(volume);
+    volumeSlider.style.setProperty("--volume-progress", `${volume}%`);
+    volumeSlider.setAttribute("aria-valuetext", `${volume}%`);
+}
+
+function updateArticleVideoCaptionControl() {
+    const captionsButton = document.querySelector("[data-video-captions]");
+    if (!captionsButton) return;
+
+    captionsButton.setAttribute("aria-pressed", String(articleCaptionsEnabled));
+    captionsButton.setAttribute("aria-label", articleCaptionsEnabled
+        ? "Turn subtitles off"
+        : "Turn subtitles on");
+}
+
+function setArticleVideoCaptions(enableCaptions) {
+    articleCaptionsEnabled = enableCaptions;
+    updateArticleVideoCaptionControl();
+    if (!articleVideoPlayer) return;
+
+    try {
+        articleVideoPlayer.setOption("captions", "track", enableCaptions
+            ? { languageCode: "it" }
+            : {});
+    } catch (error) {
+        console.error("Could not change video subtitles.", error);
+    }
+}
+
+function toggleArticleVideoPlayback() {
+    if (!articleVideoPlayer) return;
+
+    const state = articleVideoPlayer.getPlayerState();
+    const isPlaying = state === window.YT.PlayerState.PLAYING || state === window.YT.PlayerState.BUFFERING;
+    const playbackButton = document.querySelector("[data-video-playback]");
+    if (playbackButton) {
+        playbackButton.setAttribute("aria-pressed", String(!isPlaying));
+        playbackButton.setAttribute("aria-label", isPlaying ? "Play video" : "Pause video");
+    }
+    if (isPlaying) {
+        articleVideoPlayer.pauseVideo();
+    } else {
+        articleVideoPlayer.playVideo();
+    }
+}
+
+function resetArticleVideoControlsTimer() {
+    const overlay = document.querySelector(".video-overlay.is-visible");
+    if (!overlay) return;
+
+    overlay.classList.remove("controls-hidden");
+    window.clearTimeout(articleVideoControlsTimer);
+    articleVideoControlsTimer = window.setTimeout(() => {
+        overlay.classList.add("controls-hidden");
+    }, 5000);
+}
+
+document.addEventListener("mousemove", resetArticleVideoControlsTimer);
+document.addEventListener("keydown", resetArticleVideoControlsTimer);
+document.addEventListener("touchstart", resetArticleVideoControlsTimer, { passive: true });
+document.addEventListener("touchmove", resetArticleVideoControlsTimer, { passive: true });
 
 function updateArticleVideoTimeline(player, forcedTime) {
     const timeline = document.querySelector(".video-timeline");
