@@ -396,8 +396,30 @@ img.immaginearticolo {
 .video-overlay-content {
     display: grid;
     width: 100%;
+    max-width: calc(100vw - 60px);
     height: 100%;
+    margin: 0 auto;
     grid-template-rows: minmax(0, 1fr) 64px;
+}
+
+.video-embed {
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 64px);
+    aspect-ratio: 16 / 9;
+    align-self: center;
+}
+
+.video-overlay:fullscreen .video-overlay-content,
+.video-overlay:-webkit-full-screen .video-overlay-content {
+    max-width: none;
+}
+
+.video-overlay:fullscreen .video-embed,
+.video-overlay:-webkit-full-screen .video-embed {
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
 }
 
 /* Modifica qui: la classe aggiunta da JavaScript usa i controlli nativi YouTube su mobile. */
@@ -443,6 +465,24 @@ body.video-overlay-open {
 
 .video-embed iframe {
     pointer-events: none;
+}
+
+.video-overlay-content .video-embed {
+    height: auto;
+    max-height: calc(100vh - 64px);
+    aspect-ratio: 16 / 9;
+    align-self: center;
+}
+
+.video-overlay-content .video-embed iframe {
+    height: 100%;
+}
+
+.video-overlay:fullscreen .video-overlay-content .video-embed,
+.video-overlay:-webkit-full-screen .video-overlay-content .video-embed {
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
 }
 
 .video-overlay-icon-button {
@@ -658,6 +698,10 @@ body.video-overlay-open {
 }
 
 @media (max-width: 999px) {
+    .video-overlay-content {
+        max-width: calc(100vw - 40px);
+    }
+
     .video-selector-dot:hover,
     .video-selector-dot:focus-visible {
         color: var(--color-white);
