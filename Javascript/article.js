@@ -878,6 +878,7 @@ document.addEventListener("click", (event) => {
         }
 
         overlay.classList.add("is-visible");
+        overlay.removeAttribute("hidden");
         overlay.setAttribute("aria-hidden", "false");
         document.body.classList.add("video-overlay-open");
         closeButton.focus();
@@ -1095,6 +1096,7 @@ function closeArticleVideo() {
 
     const wasFullscreen = isArticleVideoFullscreen(overlay);
     overlay.classList.remove("is-visible");
+    overlay.setAttribute("hidden", "");
     overlay.setAttribute("aria-hidden", "true");
     articleVideoRequest += 1;
     if (articleVideoPlayer) {
