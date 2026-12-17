@@ -1056,10 +1056,10 @@ ul.nav.is-hiding .nav-link {
 }
 
 .editions-image img {
-    width: auto;
-    height: calc(100% - 100px);
-    max-width: 100%;
-    max-height: none;
+    width: min(100%, 559px);
+    height: auto;
+    max-width: none;
+    max-height: calc(100% - 100px);
     flex: 0 1 auto;
     align-self: center;
     object-fit: contain;
