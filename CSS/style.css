@@ -1056,7 +1056,7 @@ ul.nav.is-hiding .nav-link {
 }
 
 .editions-image img {
-    width: min(100%, 559px);
+    width: 100%;
     height: auto;
     max-width: none;
     max-height: calc(100% - 100px);
