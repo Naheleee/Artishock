@@ -2,6 +2,25 @@ const transitionStyle = document.createElement("style");
 const isMobileViewport = window.matchMedia("(max-width: 999px)").matches;
 const mobileVideoMedia = window.matchMedia("(max-width: 999px)");
 
+function syncArticleImageSource() {
+    const articleImage = document.querySelector("img.immaginearticolo");
+    if (!articleImage) return;
+
+    if (!articleImage.dataset.desktopSrc) {
+        articleImage.dataset.desktopSrc = articleImage.src;
+        articleImage.dataset.mobileSrc = articleImage.src.replace(
+            /(\/\d{2})a_img/,
+            "$1b_img"
+        );
+    }
+
+    articleImage.src = mobileVideoMedia.matches
+        ? articleImage.dataset.mobileSrc
+        : articleImage.dataset.desktopSrc;
+}
+
+mobileVideoMedia.addEventListener("change", syncArticleImageSource);
+
 if (isMobileViewport) {
     document.documentElement.classList.add("is-native-youtube-controls");
 }
@@ -236,9 +255,6 @@ transitionStyle.textContent = `
             gap: 4px;
             padding: 20px;
         }
-        img.immaginearticolo {
-            max-height: 14vh;
-        }
         h2.titolo {
             font-size: clamp(1.5rem, 4.5vh, 2rem) !important;
         }
@@ -269,6 +285,13 @@ transitionStyle.textContent = `
         }
         p.sottotitolo {
             font-size: clamp(1.25rem, 3.5vh, 2rem);
+        }
+    }
+    @media (max-width: 999px) {
+        img.immaginearticolo,
+        .points-image img.immaginearticolo {
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
         }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -489,6 +512,8 @@ function setupArticleTextScroll(articleText) {
 }
 
 async function initArticlePage() {
+    syncArticleImageSource();
+
     const articleTitle = document.querySelector(".titolo");
     const subtitle = document.querySelector(".sottotitolo");
     const articleText = document.querySelector(".testo");

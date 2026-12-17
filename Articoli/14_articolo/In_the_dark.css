@@ -911,11 +911,6 @@ p.testo {
     .video-player {
         /* Modifica qui: il rapporto 16/9 è pensato per le immagini 14b in versione mobile. */
         aspect-ratio: 16 / 9;
-        overflow: visible;
-    }
-
-    .video-thumbnail img {
-        object-fit: contain;
     }
 
     .columns {
