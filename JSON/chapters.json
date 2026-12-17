@@ -93,6 +93,13 @@
       "description": "Darkness is universal, alternating daily with light. Over time, it becomes a space of memories, fears, and lived experiences.",
       "page_range": "38-45",
       "url": "Articoli/05_articolo/The_age_of_darkness.html",
+      "videos": [
+        {
+          "id": "s8GAHhogpRI",
+          "thumbnail": "Articoli/05_articolo/05a_img1.png",
+          "mobileThumbnail": "Articoli/05_articolo/05b_img1.png"
+        }
+      ],
       "text": "The Age of Darkness explores the relationship with darkness across three generations of the same family: a child, a father, and a grandfather. The exact same starting point, what is darkness to you? leads to three different destinations. Because darkness, he, is always the same: black, dense, suspended. What changes completely is the gaze, and the life, that move through it.",
       "students": [{
           "name": "Aktas Tuana"
