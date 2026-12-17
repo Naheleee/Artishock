@@ -425,16 +425,6 @@ html.is-native-youtube-controls .video-embed iframe {
     pointer-events: auto;
 }
 
-@media (max-width: 999px) {
-    .video-overlay.mobile-landscape-fallback .video-overlay-content {
-        position: fixed !important;
-        inset: 50% auto auto 50% !important;
-        width: 100svh !important;
-        height: 100svw !important;
-        transform: translate(-50%, -50%) rotate(90deg) !important;
-    }
-}
-
 .video-overlay.controls-hidden .video-overlay-content {
     grid-template-rows: 0 minmax(0, 1fr) 0;
     cursor: none;

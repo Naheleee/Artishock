@@ -1,19 +1,9 @@
 const transitionStyle = document.createElement("style");
-const isIOSSafari = detectIOSSafari();
 const isMobileViewport = window.matchMedia("(max-width: 999px)").matches;
 const mobileVideoMedia = window.matchMedia("(max-width: 999px)");
 
 if (isMobileViewport) {
     document.documentElement.classList.add("is-native-youtube-controls");
-}
-
-function detectIOSSafari() {
-    const userAgent = navigator.userAgent;
-    const isIOS = /iPad|iPhone|iPod/.test(userAgent)
-        || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const isSafari = /Safari/.test(userAgent)
-        && !/(CriOS|FxiOS|EdgiOS|OPiOS)/.test(userAgent);
-    return isIOS && isSafari;
 }
 
 const imagePreloaderScript = document.createElement("script");
@@ -246,8 +236,7 @@ transitionStyle.textContent = `
             gap: 4px;
             padding: 20px;
         }
-        img.immaginearticolo,
-        .video-player {
+        img.immaginearticolo {
             max-height: 14vh;
         }
         h2.titolo {
@@ -960,8 +949,6 @@ document.addEventListener("fullscreenchange", updateArticleVideoFullscreenContro
 document.addEventListener("webkitfullscreenchange", updateArticleVideoFullscreenControlFromDocument);
 
 async function enterArticleVideoFullscreen(overlay) {
-    const isMobile = window.matchMedia("(max-width: 999px)").matches;
-    const isPortrait = window.innerHeight > window.innerWidth;
     const iframe = articleVideoPlayer?.getIframe?.();
     const targets = isMobileViewport && iframe
         ? [iframe, document.documentElement, document.body, overlay].filter(Boolean)
@@ -988,36 +975,9 @@ async function enterArticleVideoFullscreen(overlay) {
     }
 
     if (!nativeFullscreenEntered) {
-        if (isMobile && isPortrait) {
-            applyMobileLandscapeFallback(overlay);
-            updateArticleVideoFullscreenControl(true);
-            return;
-        }
         throw new Error("Native fullscreen is unavailable.");
     }
 
-    if (nativeFullscreenEntered && isMobileViewport
-        && !isIOSSafari
-        && window.screen?.orientation
-        && typeof window.screen.orientation.lock === "function") {
-        try {
-            await window.screen.orientation.lock("landscape");
-        } catch (error) {
-            console.warn("Could not lock video orientation to landscape.", error);
-        }
-    }
-}
-
-function applyMobileLandscapeFallback(overlay) {
-    overlay.classList.add("mobile-landscape-fallback");
-    const content = overlay.querySelector(".video-overlay-content");
-    if (!content) return;
-
-    content.style.setProperty("position", "fixed", "important");
-    content.style.setProperty("inset", "50% auto auto 50%", "important");
-    content.style.setProperty("width", "100svh", "important");
-    content.style.setProperty("height", "100svw", "important");
-    content.style.setProperty("transform", "translate(-50%, -50%) rotate(90deg)", "important");
 }
 
 function isArticleVideoFullscreen(overlay) {
@@ -1029,8 +989,7 @@ function isArticleVideoFullscreen(overlay) {
         || document.webkitFullscreenElement === overlay
         || document.webkitFullscreenElement === iframe
         || document.webkitFullscreenElement === document.documentElement
-        || document.webkitFullscreenElement === document.body
-        || overlay?.classList.contains("mobile-landscape-fallback");
+        || document.webkitFullscreenElement === document.body;
 }
 
 function updateArticleVideoFullscreenControlFromDocument() {
@@ -1038,39 +997,6 @@ function updateArticleVideoFullscreenControlFromDocument() {
     if (!overlay) return;
 
     updateArticleVideoFullscreenControl(isArticleVideoFullscreen(overlay));
-}
-
-window.addEventListener("orientationchange", () => {
-    window.setTimeout(handleArticleVideoOrientation, 200);
-});
-
-window.addEventListener("resize", () => {
-    window.clearTimeout(articleVideoOrientationTimer);
-    articleVideoOrientationTimer = window.setTimeout(handleArticleVideoOrientation, 200);
-});
-
-async function handleArticleVideoOrientation() {
-    if (isIOSSafari || isMobileViewport) return;
-    if (!window.matchMedia("(max-width: 999px)").matches) return;
-
-    const overlay = document.querySelector(".video-overlay");
-    if (!overlay?.classList.contains("is-visible")) return;
-
-    const isLandscape = window.innerWidth > window.innerHeight;
-    const isFullscreen = isArticleVideoFullscreen(overlay);
-    if (isLandscape && !isFullscreen) {
-        try {
-            await enterArticleVideoFullscreen(overlay);
-        } catch (error) {
-            console.error("Could not enter fullscreen mode for the video.", error);
-        }
-    } else if (!isLandscape && isFullscreen) {
-        try {
-            await exitArticleVideoFullscreen();
-        } catch (error) {
-            console.error("Could not exit fullscreen mode for the video.", error);
-        }
-    }
 }
 
 async function exitArticleVideoFullscreen() {
@@ -1083,14 +1009,6 @@ async function exitArticleVideoFullscreen() {
     } else if (document.webkitFullscreenElement
         && typeof document.webkitExitFullscreen === "function") {
         document.webkitExitFullscreen();
-    }
-    const overlay = document.querySelector(".video-overlay");
-    if (overlay) {
-        overlay.classList.remove("mobile-landscape-fallback");
-        const content = overlay.querySelector(".video-overlay-content");
-        ["position", "inset", "width", "height", "transform"].forEach((property) => {
-            content?.style.removeProperty(property);
-        });
     }
     updateArticleVideoFullscreenControl(false);
 }
@@ -1162,13 +1080,7 @@ function closeArticleVideo() {
     articleVideoTimer = null;
     window.clearTimeout(articleVideoControlsTimer);
     articleVideoControlsTimer = null;
-    window.clearTimeout(articleVideoOrientationTimer);
-    articleVideoOrientationTimer = null;
-    overlay.classList.remove("controls-hidden", "mobile-landscape-fallback");
-    const content = overlay.querySelector(".video-overlay-content");
-    ["position", "inset", "width", "height", "transform"].forEach((property) => {
-        content?.style.removeProperty(property);
-    });
+    overlay.classList.remove("controls-hidden");
     articleCaptionsEnabled = false;
     articleCaptionsModuleReady = false;
     document.body.classList.remove("video-overlay-open");
@@ -1186,7 +1098,6 @@ let articleVideoRequest = 0;
 let youtubeApiPromise = null;
 let articleVideoTimer = null;
 let articleVideoControlsTimer = null;
-let articleVideoOrientationTimer = null;
 let articleCaptionsEnabled = false;
 let articleCaptionsModuleReady = false;
 
