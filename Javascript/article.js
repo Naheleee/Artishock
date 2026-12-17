@@ -80,6 +80,9 @@ transitionStyle.textContent = `
         margin-top: 10px;
     }
     @media (max-width: 999px) {
+        h2.titolo {
+            font-size: clamp(1.75rem, 6vw, 3rem) !important;
+        }
         main {
             grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
             align-content: start;
@@ -121,7 +124,7 @@ transitionStyle.textContent = `
             transition: opacity 350ms ease;
         }
         p.col-6.sottotitolo {
-            font-size: clamp(1.35rem, 6.5vw, 2.2rem);
+            font-size: clamp(1.5rem, 4vw, 1.75rem) !important;
             line-height: 1;
         }
         .points-image,
@@ -232,10 +235,7 @@ transitionStyle.textContent = `
             max-height: 14vh;
         }
         h2.titolo {
-            font-size: clamp(1.25rem, 4vh, 2rem);
-        }
-        p.col-6.sottotitolo {
-            font-size: clamp(1rem, 3vh, 1.25rem);
+            font-size: clamp(1.5rem, 4.5vh, 2rem) !important;
         }
         p.col-6.testo {
             font-size: clamp(1rem, 2.1vh, 1.125rem);
