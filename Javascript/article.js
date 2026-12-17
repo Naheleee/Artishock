@@ -1,9 +1,7 @@
 const transitionStyle = document.createElement("style");
 const isIOSSafari = detectIOSSafari();
 
-if (isIOSSafari) {
-    document.documentElement.classList.add("is-ios-safari");
-}
+document.documentElement.classList.add("is-native-youtube-controls");
 
 function detectIOSSafari() {
     const userAgent = navigator.userAgent;
@@ -922,7 +920,7 @@ async function enterArticleVideoFullscreen(overlay) {
     const isMobile = window.matchMedia("(max-width: 999px)").matches;
     const isPortrait = window.innerHeight > window.innerWidth;
     const iframe = articleVideoPlayer?.getIframe?.();
-    const targets = isMobile
+    const targets = isIOSSafari && iframe
         ? [iframe, document.documentElement, document.body, overlay].filter(Boolean)
         : [overlay];
     let nativeFullscreenEntered = false;
@@ -1183,10 +1181,10 @@ function initializeArticleVideo(videoId) {
             playerVars: {
                 autoplay: 1,
                 cc_lang_pref: "it",
-                controls: isIOSSafari ? 1 : 0,
-                disablekb: isIOSSafari ? 0 : 1,
-                fs: isIOSSafari ? 1 : 0,
-                playsinline: isIOSSafari ? 0 : 1,
+                controls: 1,
+                disablekb: 0,
+                fs: 1,
+                playsinline: 0,
                 rel: 0
             },
             events: {

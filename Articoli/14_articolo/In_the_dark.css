@@ -5,6 +5,11 @@
     src: url('../../Fonts/Ronzino/Ronzino-Bold.woff2') format('woff2'),
 }
 
+html.is-ios-safari .video-overlay-close {
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+}
+
 @font-face {
     font-family: 'Ronzino-BoldOblique';
     src: url('../../Fonts/Ronzino/Ronzino-BoldOblique.woff2') format('woff2'),
@@ -402,15 +407,15 @@ img.immaginearticolo {
     grid-template-rows: 64px minmax(0, 1fr) 64px;
 }
 
-html.is-ios-safari .video-overlay-content {
+html.is-native-youtube-controls .video-overlay-content {
     grid-template-rows: 64px minmax(0, 1fr) 0;
 }
 
-html.is-ios-safari .video-overlay-bottom-controls {
+html.is-native-youtube-controls .video-overlay-bottom-controls {
     display: none;
 }
 
-html.is-ios-safari .video-embed iframe {
+html.is-native-youtube-controls .video-embed iframe {
     pointer-events: auto;
 }
 
@@ -502,6 +507,10 @@ body.video-overlay-open {
 }
 
 .video-overlay-close {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    z-index: 20001;
     width: 40px;
     height: 40px;
     flex: 0 0 40px;
