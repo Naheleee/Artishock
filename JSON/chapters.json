@@ -239,15 +239,18 @@
       "videos": [
         {
           "id": "kRW5p1kvxDU",
-          "thumbnail": "Articoli/14_articolo/14a_img1.jpg"
+          "thumbnail": "Articoli/14_articolo/14a_img1.jpg",
+          "mobileThumbnail": "Articoli/14_articolo/14b_img1.jpg"
         },
         {
           "id": "HYAQ-2Z_WvU",
-          "thumbnail": "Articoli/14_articolo/14a_img2.jpg"
+          "thumbnail": "Articoli/14_articolo/14a_img2.jpg",
+          "mobileThumbnail": "Articoli/14_articolo/14b_img2.jpg"
         },
         {
           "id": "hloTq6-HANk",
-          "thumbnail": "Articoli/14_articolo/14a_img3.jpg"
+          "thumbnail": "Articoli/14_articolo/14a_img3.jpg",
+          "mobileThumbnail": "Articoli/14_articolo/14b_img3.jpg"
         }
       ],
       "description": "Beyond appearance, two faceless strangers connect through voices and questions, moving past first impressions and prejudice.",

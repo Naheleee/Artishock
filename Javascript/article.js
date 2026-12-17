@@ -1,7 +1,11 @@
 const transitionStyle = document.createElement("style");
 const isIOSSafari = detectIOSSafari();
+const isMobileViewport = window.matchMedia("(max-width: 999px)").matches;
+const mobileVideoMedia = window.matchMedia("(max-width: 999px)");
 
-document.documentElement.classList.add("is-native-youtube-controls");
+if (isMobileViewport) {
+    document.documentElement.classList.add("is-native-youtube-controls");
+}
 
 function detectIOSSafari() {
     const userAgent = navigator.userAgent;
@@ -551,7 +555,11 @@ async function initArticlePage() {
                 ))) {
                 throw new Error("Article video thumbnails are missing.");
             }
-            videoThumbnail.src = new URL(chapterVideos[0].thumbnail, siteRoot).href;
+            const firstThumbnail = mobileVideoMedia.matches
+                && typeof chapterVideos[0].mobileThumbnail === "string"
+                ? chapterVideos[0].mobileThumbnail
+                : chapterVideos[0].thumbnail;
+            videoThumbnail.src = new URL(firstThumbnail, siteRoot).href;
 
             const videoOptions = document.querySelectorAll("[data-video-select]");
             videoOptions.forEach((option) => {
@@ -559,6 +567,9 @@ async function initArticlePage() {
                 const video = chapterVideos[videoIndex];
                 if (video) {
                     option.dataset.videoThumbnail = new URL(video.thumbnail, siteRoot).href;
+                    if (typeof video.mobileThumbnail === "string" && video.mobileThumbnail.trim()) {
+                        option.dataset.videoMobileThumbnail = new URL(video.mobileThumbnail, siteRoot).href;
+                    }
                     if (typeof video.id === "string" && video.id.trim()) {
                         option.dataset.videoId = video.id;
                     }
@@ -833,7 +844,7 @@ document.addEventListener("click", (event) => {
             playButton.removeAttribute("data-video-id");
             playButton.setAttribute("aria-disabled", "true");
         }
-        const thumbnail = videoOption.dataset.videoThumbnail;
+        const thumbnail = getArticleVideoThumbnail(videoOption);
         if (thumbnail) {
             videoThumbnail.src = thumbnail;
         }
@@ -878,13 +889,28 @@ document.addEventListener("click", (event) => {
 
     const muteButton = event.target.closest("[data-video-mute]");
     if (muteButton && articleVideoPlayer) {
-        const isMuted = articleVideoPlayer.isMuted();
-        muteButton.setAttribute("aria-pressed", String(!isMuted));
-        muteButton.setAttribute("aria-label", isMuted ? "Mute video" : "Unmute video");
+        const volumeSlider = muteButton.closest(".video-volume-control")
+            ?.querySelector(".video-volume");
+        const isMuted = articleVideoPlayer.isMuted()
+            || articleVideoPlayer.getVolume() === 0;
         if (isMuted) {
+            const restoredVolume = Number(volumeSlider?.dataset.previousVolume || 50);
+            articleVideoPlayer.setVolume(restoredVolume);
             articleVideoPlayer.unMute();
         } else {
+            volumeSlider.dataset.previousVolume = String(articleVideoPlayer.getVolume());
             articleVideoPlayer.mute();
+        }
+        updateArticleVideoControls(articleVideoPlayer);
+        muteButton.setAttribute("aria-pressed", String(!isMuted));
+        muteButton.setAttribute("aria-label", isMuted ? "Mute video" : "Unmute video");
+        if (volumeSlider) {
+            const controlVolume = isMuted
+                ? Number(volumeSlider.dataset.previousVolume || 50)
+                : 0;
+            volumeSlider.value = String(controlVolume);
+            volumeSlider.style.setProperty("--volume-progress", `${controlVolume}%`);
+            volumeSlider.setAttribute("aria-valuetext", `${controlVolume}%`);
         }
         muteButton.closest(".video-volume-control").classList.toggle("is-visible");
     }
@@ -902,6 +928,7 @@ document.addEventListener("click", (event) => {
             exitArticleVideoFullscreen().catch((error) => {
                 console.error("Could not exit fullscreen mode for the video.", error);
             });
+
         } else if (overlay
             && (typeof overlay.requestFullscreen === "function"
                 || typeof overlay.webkitRequestFullscreen === "function"
@@ -913,6 +940,22 @@ document.addEventListener("click", (event) => {
     }
 });
 
+function getArticleVideoThumbnail(videoOption) {
+    if (mobileVideoMedia.matches && videoOption.dataset.videoMobileThumbnail) {
+        return videoOption.dataset.videoMobileThumbnail;
+    }
+    return videoOption.dataset.videoThumbnail;
+}
+
+function syncArticleVideoThumbnail() {
+    const selectedOption = document.querySelector("[data-video-select][aria-pressed=\"true\"]");
+    const videoThumbnail = document.querySelector(".video-thumbnail img");
+    const thumbnail = selectedOption && getArticleVideoThumbnail(selectedOption);
+    if (videoThumbnail && thumbnail) videoThumbnail.src = thumbnail;
+}
+
+mobileVideoMedia.addEventListener("change", syncArticleVideoThumbnail);
+
 document.addEventListener("fullscreenchange", updateArticleVideoFullscreenControlFromDocument);
 document.addEventListener("webkitfullscreenchange", updateArticleVideoFullscreenControlFromDocument);
 
@@ -920,7 +963,7 @@ async function enterArticleVideoFullscreen(overlay) {
     const isMobile = window.matchMedia("(max-width: 999px)").matches;
     const isPortrait = window.innerHeight > window.innerWidth;
     const iframe = articleVideoPlayer?.getIframe?.();
-    const targets = isIOSSafari && iframe
+    const targets = isMobileViewport && iframe
         ? [iframe, document.documentElement, document.body, overlay].filter(Boolean)
         : [overlay];
     let nativeFullscreenEntered = false;
@@ -953,7 +996,8 @@ async function enterArticleVideoFullscreen(overlay) {
         throw new Error("Native fullscreen is unavailable.");
     }
 
-    if (nativeFullscreenEntered && isMobile
+    if (nativeFullscreenEntered && isMobileViewport
+        && !isIOSSafari
         && window.screen?.orientation
         && typeof window.screen.orientation.lock === "function") {
         try {
@@ -1006,7 +1050,7 @@ window.addEventListener("resize", () => {
 });
 
 async function handleArticleVideoOrientation() {
-    if (isIOSSafari) return;
+    if (isIOSSafari || isMobileViewport) return;
     if (!window.matchMedia("(max-width: 999px)").matches) return;
 
     const overlay = document.querySelector(".video-overlay");
@@ -1067,11 +1111,19 @@ document.addEventListener("input", (event) => {
         const volume = Number(volumeSlider.value);
         articleVideoPlayer.setVolume(volume);
         if (volume > 0) {
+            volumeSlider.dataset.previousVolume = String(volume);
             articleVideoPlayer.unMute();
         } else {
             articleVideoPlayer.mute();
         }
         updateArticleVideoControls(articleVideoPlayer);
+        const muteButton = document.querySelector("[data-video-mute]");
+        if (muteButton) {
+            muteButton.setAttribute("aria-pressed", String(volume === 0));
+            muteButton.setAttribute("aria-label", volume === 0
+                ? "Unmute video"
+                : "Mute video");
+        }
         volumeSlider.value = String(volume);
         volumeSlider.style.setProperty("--volume-progress", `${volume}%`);
         volumeSlider.setAttribute("aria-valuetext", `${volume}%`);
@@ -1181,10 +1233,10 @@ function initializeArticleVideo(videoId) {
             playerVars: {
                 autoplay: 1,
                 cc_lang_pref: "it",
-                controls: 1,
-                disablekb: 0,
-                fs: 1,
-                playsinline: 0,
+                controls: isMobileViewport ? 1 : 0,
+                disablekb: isMobileViewport ? 0 : 1,
+                fs: isMobileViewport ? 1 : 0,
+                playsinline: isMobileViewport ? 0 : 1,
                 rel: 0
             },
             events: {
@@ -1240,7 +1292,7 @@ function updateArticleVideoControls(player) {
     playbackButton.setAttribute("aria-label", isPlaying ? "Pause video" : "Play video");
     playbackButton.setAttribute("aria-pressed", String(isPlaying));
 
-    const isMuted = player.isMuted();
+    const isMuted = player.isMuted() || player.getVolume() === 0;
     muteButton.setAttribute("aria-label", isMuted ? "Unmute video" : "Mute video");
     muteButton.setAttribute("aria-pressed", String(isMuted));
 
@@ -1250,12 +1302,17 @@ function updateArticleVideoControls(player) {
 
 function updateArticleVideoVolume(player) {
     const volumeSlider = document.querySelector(".video-volume");
-    if (!volumeSlider) return;
+    const muteButton = document.querySelector("[data-video-mute]");
+    if (!volumeSlider || !muteButton) return;
 
     const volume = player.isMuted() ? 0 : player.getVolume();
+    if (volume > 0) volumeSlider.dataset.previousVolume = String(volume);
+    const isMuted = volume === 0;
     volumeSlider.value = String(volume);
     volumeSlider.style.setProperty("--volume-progress", `${volume}%`);
     volumeSlider.setAttribute("aria-valuetext", `${volume}%`);
+    muteButton.setAttribute("aria-pressed", String(isMuted));
+    muteButton.setAttribute("aria-label", isMuted ? "Unmute video" : "Mute video");
 }
 
 function updateArticleVideoCaptionControl() {
