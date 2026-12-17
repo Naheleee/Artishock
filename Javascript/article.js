@@ -1178,6 +1178,7 @@ function initializeArticleVideo(videoId) {
             events: {
                 onReady: (event) => {
                     const iframe = event.target.getIframe();
+                    iframe.setAttribute("referrerpolicy", "unsafe-url");
                     iframe.setAttribute("allow", "fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
                     iframe.setAttribute("allowfullscreen", "");
                     iframe.setAttribute("webkitallowfullscreen", "");
