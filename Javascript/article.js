@@ -846,13 +846,6 @@ document.addEventListener("click", (event) => {
         closeButton.focus();
         initializeArticleVideo(videoId);
         resetArticleVideoControlsTimer();
-        if (typeof overlay.requestFullscreen === "function"
-            || typeof overlay.webkitRequestFullscreen === "function"
-            || window.matchMedia("(max-width: 999px)").matches) {
-            enterArticleVideoFullscreen(overlay).catch((error) => {
-                console.error("Could not enter fullscreen mode for the video.", error);
-            });
-        }
         return;
     }
 
@@ -919,47 +912,84 @@ document.addEventListener("fullscreenchange", () => {
 });
 
 async function enterArticleVideoFullscreen(overlay) {
+    const isMobile = window.matchMedia("(max-width: 999px)").matches;
+    const isPortrait = window.innerHeight > window.innerWidth;
+
     if (typeof overlay.requestFullscreen === "function") {
         await overlay.requestFullscreen();
     } else if (typeof overlay.webkitRequestFullscreen === "function") {
         await overlay.webkitRequestFullscreen();
-    } else if (window.matchMedia("(max-width: 999px)").matches) {
-        overlay.classList.add("mobile-landscape-fallback");
+    } else if (isMobile && isPortrait) {
+        applyMobileLandscapeFallback(overlay);
         updateArticleVideoFullscreenControl(true);
         return;
     }
 
-    if (window.matchMedia("(max-width: 999px)").matches
+    if (isMobile
         && window.screen?.orientation
         && typeof window.screen.orientation.lock === "function") {
         try {
             await window.screen.orientation.lock("landscape");
         } catch (error) {
             console.warn("Could not lock video orientation to landscape.", error);
-            overlay.classList.add("mobile-landscape-fallback");
+            if (isPortrait) applyMobileLandscapeFallback(overlay);
         }
-    } else if (window.matchMedia("(max-width: 999px)").matches) {
-        overlay.classList.add("mobile-landscape-fallback");
+    } else if (isMobile && isPortrait) {
+        applyMobileLandscapeFallback(overlay);
     }
+}
+
+function applyMobileLandscapeFallback(overlay) {
+    overlay.classList.add("mobile-landscape-fallback");
+    const content = overlay.querySelector(".video-overlay-content");
+    if (!content) return;
+
+    content.style.setProperty("position", "fixed", "important");
+    content.style.setProperty("inset", "50% auto auto 50%", "important");
+    content.style.setProperty("width", "100svh", "important");
+    content.style.setProperty("height", "100svw", "important");
+    content.style.setProperty("transform", "translate(-50%, -50%) rotate(90deg)", "important");
 }
 
 function isArticleVideoFullscreen(overlay) {
     return document.fullscreenElement === overlay
-        || document.webkitFullscreenElement === overlay;
+        || document.webkitFullscreenElement === overlay
+        || overlay?.classList.contains("mobile-landscape-fallback");
 }
+
+window.addEventListener("orientationchange", () => {
+    if (window.innerWidth <= window.innerHeight) return;
+
+    const overlay = document.querySelector(".video-overlay");
+    if (overlay) {
+        overlay.classList.remove("mobile-landscape-fallback");
+        const content = overlay.querySelector(".video-overlay-content");
+        ["position", "inset", "width", "height", "transform"].forEach((property) => {
+            content?.style.removeProperty(property);
+        });
+        updateArticleVideoFullscreenControl(isArticleVideoFullscreen(overlay));
+    }
+});
 
 async function exitArticleVideoFullscreen() {
     if (window.screen?.orientation
         && typeof window.screen.orientation.unlock === "function") {
         window.screen.orientation.unlock();
     }
-    if (typeof document.exitFullscreen === "function") {
+    if (document.fullscreenElement && typeof document.exitFullscreen === "function") {
         await document.exitFullscreen();
-    } else if (typeof document.webkitExitFullscreen === "function") {
+    } else if (document.webkitFullscreenElement
+        && typeof document.webkitExitFullscreen === "function") {
         document.webkitExitFullscreen();
     }
     const overlay = document.querySelector(".video-overlay");
-    if (overlay) overlay.classList.remove("mobile-landscape-fallback");
+    if (overlay) {
+        overlay.classList.remove("mobile-landscape-fallback");
+        const content = overlay.querySelector(".video-overlay-content");
+        ["position", "inset", "width", "height", "transform"].forEach((property) => {
+            content?.style.removeProperty(property);
+        });
+    }
     updateArticleVideoFullscreenControl(false);
 }
 
@@ -1022,6 +1052,10 @@ function closeArticleVideo() {
     window.clearTimeout(articleVideoControlsTimer);
     articleVideoControlsTimer = null;
     overlay.classList.remove("controls-hidden", "mobile-landscape-fallback");
+    const content = overlay.querySelector(".video-overlay-content");
+    ["position", "inset", "width", "height", "transform"].forEach((property) => {
+        content?.style.removeProperty(property);
+    });
     articleCaptionsEnabled = false;
     articleCaptionsModuleReady = false;
     document.body.classList.remove("video-overlay-open");
