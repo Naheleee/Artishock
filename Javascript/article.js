@@ -909,7 +909,7 @@ async function enterArticleVideoFullscreen(overlay) {
     const isPortrait = window.innerHeight > window.innerWidth;
     const iframe = articleVideoPlayer?.getIframe?.();
     const targets = isMobile
-        ? [iframe, document.documentElement, overlay].filter(Boolean)
+        ? [iframe, document.documentElement, document.body, overlay].filter(Boolean)
         : [overlay];
     let nativeFullscreenEntered = false;
 
@@ -969,9 +969,11 @@ function isArticleVideoFullscreen(overlay) {
     return document.fullscreenElement === overlay
         || document.fullscreenElement === iframe
         || document.fullscreenElement === document.documentElement
+        || document.fullscreenElement === document.body
         || document.webkitFullscreenElement === overlay
         || document.webkitFullscreenElement === iframe
         || document.webkitFullscreenElement === document.documentElement
+        || document.webkitFullscreenElement === document.body
         || overlay?.classList.contains("mobile-landscape-fallback");
 }
 
@@ -1175,6 +1177,14 @@ function initializeArticleVideo(videoId) {
                 onReady: (event) => {
                     const iframe = event.target.getIframe();
                     iframe.setAttribute("allow", "fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+                    iframe.setAttribute("allowfullscreen", "");
+                    iframe.setAttribute("webkitallowfullscreen", "");
+                    iframe.setAttribute("mozallowfullscreen", "");
+                    iframe.allowFullscreen = true;
+                    iframe.addEventListener("fullscreenchange", updateArticleVideoFullscreenControlFromDocument);
+                    iframe.addEventListener("webkitfullscreenchange", updateArticleVideoFullscreenControlFromDocument);
+                    iframe.addEventListener("webkitbeginfullscreen", updateArticleVideoFullscreenControlFromDocument);
+                    iframe.addEventListener("webkitendfullscreen", updateArticleVideoFullscreenControlFromDocument);
                     event.target.playVideo();
                     if (typeof event.target.loadModule === "function") {
                         event.target.loadModule("captions");
