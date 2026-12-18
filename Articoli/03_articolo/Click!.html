@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
     <meta name="color-scheme" content="dark">
-    <link rel="stylesheet" href="Click!.css">
+    <link rel="stylesheet" href="Click!.css?v=20261218">
     <title>Articolo 1</title>
 </head>
 
@@ -24,7 +24,45 @@
 
         <a class="back-home" href="../../index.html#section2-articles" aria-label="Back to homepage"><span class="interlocalarrow" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 12h15M13 5l7 7-7 7"></path></svg></span></a>
 
-        <img src="/Articoli/03_articolo/03a_img1.jpg" alt="immaginearticolo" class="immaginearticolo" aria-hidden="true">
+        <div class="video-feature">
+            <div class="video-player" id="video-player">
+                <button class="video-thumbnail" type="button" data-video-play data-video-id="T3K16Sf11-c" aria-label="Play Click! video">
+                    <img src="/Articoli/03_articolo/03a_img1.jpg" alt="Click! article image" class="immaginearticolo">
+                    <span class="video-play-icon" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="video-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Click! video">
+            <button class="video-overlay-icon-button video-overlay-close" type="button" aria-label="Close video">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+            </button>
+            <div class="video-overlay-content">
+                <div class="video-embed"></div>
+                <div class="video-overlay-bottom-controls" aria-label="Video controls">
+                    <button class="video-overlay-icon-button" type="button" data-video-captions aria-label="Turn subtitles on" aria-pressed="false">
+                        <span class="video-icon-captions" aria-hidden="true">CC</span>
+                    </button>
+                    <button class="video-overlay-icon-button" type="button" data-video-playback aria-label="Play video" aria-pressed="false">
+                        <svg class="video-icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z"></path></svg>
+                        <svg class="video-icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg>
+                    </button>
+                    <div class="video-volume-control">
+                        <button class="video-overlay-icon-button" type="button" data-video-mute aria-label="Mute video" aria-pressed="false">
+                            <svg class="video-icon-volume" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4zM16 9c1 1 1 5 0 6M19 6c3 3 3 9 0 12"></path></svg>
+                            <svg class="video-icon-muted" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"></path></svg>
+                        </button>
+                        <input class="video-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Volume">
+                    </div>
+                    <input class="video-timeline" type="range" min="0" max="100" step="0.1" value="0" aria-label="Video timeline">
+                    <span class="video-time" data-video-time>0:00 / 0:00</span>
+                    <button class="video-overlay-icon-button" type="button" data-video-fullscreen aria-label="Enter fullscreen" aria-pressed="false">
+                        <svg class="video-icon-fullscreen" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"></path></svg>
+                        <svg class="video-icon-exit-fullscreen" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
 
         <h2 class="col-12 titolo"></h2>
         <p class="col-6 sottotitolo"></p>
@@ -48,7 +86,7 @@
         </div>
 
     </main>
-    <script src="../../Javascript/article.js"></script>
+    <script src="../../Javascript/article.js?v=20261218"></script>
 </body>
 
 </html>
