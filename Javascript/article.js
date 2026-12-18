@@ -370,7 +370,6 @@ async function navigateTo(target, { updateHistory = true } = {}) {
 
     const siteRoot = new URL("../../", document.baseURI);
     const targetUrl = new URL(target.url, siteRoot);
-    const oldNavigation = document.querySelector(".navigazione");
 
     transitionOverlay.style.pointerEvents = "auto";
     transitionOverlay.style.opacity = "1";
@@ -423,11 +422,6 @@ async function navigateTo(target, { updateHistory = true } = {}) {
 
         if (targetTitle) {
             document.title = targetTitle.textContent;
-        }
-
-        const newNavigation = document.querySelector(".navigazione");
-        if (oldNavigation && newNavigation) {
-            newNavigation.replaceWith(oldNavigation);
         }
 
         if (updateHistory) {
