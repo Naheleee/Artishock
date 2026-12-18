@@ -8,14 +8,14 @@
       "url": "Articoli/01_articolo/While_others_sleep.html",
       "videos": [
         {
-          "id": "EVtj2f6dGu8",
-          "thumbnail": "Articoli/01_articolo/01a_img1.jpg",
-          "mobileThumbnail": "Articoli/01_articolo/01b_img1.jpg"
-        },
-        {
           "id": "5eSsvgstVkY",
           "thumbnail": "Articoli/01_articolo/01a_img2.jpg",
           "mobileThumbnail": "Articoli/01_articolo/01b_img2.jpg"
+        },
+        {
+          "id": "EVtj2f6dGu8",
+          "thumbnail": "Articoli/01_articolo/01a_img1.jpg",
+          "mobileThumbnail": "Articoli/01_articolo/01b_img1.jpg"
         },
         {
           "id": "B-csoLUY4Ic",
@@ -55,6 +55,12 @@
       "description": "And everything changes. An experimental project exploring how typography and darkness shape our perception of reality.",
       "page_range": "21-30",
       "url": "Articoli/03_articolo/Click!.html",
+      "videos": [
+        {
+          "id": "T3K16Sf11-c",
+          "thumbnail": "Articoli/03_articolo/03a_img1.jpg"
+        }
+      ],
       "text": "When the lights go out, the mind begins to fill the voids with shadows and suggestions. This project explores the power of expressive typography and imagery as narrative tools: letters hide and come to life on the page, reinforced by the visual component to convey the disorientation and emotional tension caused by darkness. An experimental journey between form and word that investigates how fragile our perception of reality is when it is deprived of its points of reference.",
       "students": [{
           "name": "Bionda Alissa"
