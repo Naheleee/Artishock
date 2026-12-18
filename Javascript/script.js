@@ -33,9 +33,59 @@ if (magazineSection) {
         let frameOffsetX = 0;
         let frameOffsetY = 0;
         let frameResetTimer = null;
+        const frameImages = new Array(frameCount + 1);
+        frameImages[initialFrame] = magazineFrame;
+        magazineFrame.dataset.loadedFrame = String(initialFrame);
+
+        const preloadMagazineFrames = async () => {
+            let nextFrame = 1;
+            let allFramesLoaded = true;
+
+            const loadFrame = async (frameNumber) => {
+                const image = frameNumber === initialFrame ? magazineFrame : new Image();
+                image.decoding = "async";
+                image.fetchPriority = "high";
+                if (frameNumber !== initialFrame) {
+                    image.src = `Assets/Frames_magazine/${String(frameNumber).padStart(4, "0")}.png`;
+                }
+
+                try {
+                    if (typeof image.decode === "function") {
+                        await image.decode();
+                    } else if (!image.complete) {
+                        await new Promise((resolve, reject) => {
+                            image.addEventListener("load", resolve, { once: true });
+                            image.addEventListener("error", reject, { once: true });
+                        });
+                    }
+
+                    if (image.naturalWidth === 0) {
+                        throw new Error("Image has no decoded pixels.");
+                    }
+                    frameImages[frameNumber] = image;
+                } catch (error) {
+                    allFramesLoaded = false;
+                    console.error("Failed to preload magazine frame.", image.src, error);
+                }
+            };
+
+            const workers = Array.from({ length: 4 }, async () => {
+                while (nextFrame <= frameCount) {
+                    const frameNumber = nextFrame;
+                    nextFrame += 1;
+                    await loadFrame(frameNumber);
+                }
+            });
+
+            await Promise.all(workers);
+            return allFramesLoaded;
+        };
+
+        preloadMagazineFrames();
 
         const setMagazineFrame = (frameNumber) => {
             const nextFrame = Math.max(1, Math.min(frameCount, frameNumber));
+            if (!frameImages[nextFrame]) return;
             if (nextFrame === activeFrame && magazineFrame.dataset.loadedFrame === String(nextFrame)) return;
 
             activeFrame = nextFrame;
@@ -43,28 +93,6 @@ if (magazineSection) {
             magazineFrame.src = `Assets/Frames_magazine/${String(nextFrame).padStart(4, "0")}.png`;
             magazineFrame.alt = `Artishock magazine frame ${nextFrame}`;
         };
-
-        setMagazineFrame(initialFrame);
-
-        const deviceInteractionMedia = window.matchMedia(
-            "(max-width: 999px), (hover: none), (pointer: coarse)"
-        );
-
-        const playMagazineIntro = () => {
-            if (!deviceInteractionMedia.matches || magazineFrame.dataset.introPlayed) return;
-            magazineFrame.dataset.introPlayed = "true";
-
-            const introFrames = [
-                ...Array.from({ length: 13 }, (_, index) => initialFrame + index),
-                ...Array.from({ length: 24 }, (_, index) => frameCount - index),
-                ...Array.from({ length: 12 }, (_, index) => index + 1)
-            ];
-            introFrames.forEach((frameNumber, index) => {
-                window.setTimeout(() => setMagazineFrame(frameNumber), 120 + index * 45);
-            });
-        };
-
-        window.setTimeout(playMagazineIntro, 500);
 
         const updateFrameFromPointer = (event) => {
             const bounds = magazineSection.getBoundingClientRect();

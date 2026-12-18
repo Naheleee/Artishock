@@ -115,17 +115,10 @@ main {
     --frame-offset-x: 0px;
     --frame-offset-y: 0px;
     transform: translate(calc(-50% + var(--frame-offset-x)), calc(-50% + var(--frame-offset-y)));
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .magazine-frame.is-dragging,
-.magazine-frame.is-resetting {
-    transition: none;
-}
-
-.magazine-frame.is-dragging {
-    transition: none;
-}
-
 .magazine-frame.is-desktop-hovering {
     transition: none;
 }

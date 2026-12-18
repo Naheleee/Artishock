@@ -65,11 +65,6 @@ const siteImagePaths = [
     "Assets/Edizioni_passate/SE23.jpg"
 ];
 
-const magazineFramePaths = Array.from(
-    { length: 24 },
-    (_, index) => `Assets/Frames_magazine/${String(index + 1).padStart(4, "0")}.png`
-);
-
 function preloadImages(siteRoot, imagePaths, fetchPriority, workerLimit) {
     const loadedImageUrls = new Set(
         Array.from(document.images)
@@ -118,10 +113,6 @@ function preloadImages(siteRoot, imagePaths, fetchPriority, workerLimit) {
 }
 
 function startPreloading(siteRoot) {
-    preloadImages(siteRoot, magazineFramePaths, "high", 6).catch((error) => {
-        console.error("Magazine frame preloading failed.", error);
-    });
-
     const startBackgroundPreloading = () => {
         const start = () => {
             preloadImages(siteRoot, siteImagePaths, "low", 3).catch((error) => {
