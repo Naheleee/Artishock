@@ -861,6 +861,26 @@ p.testo {
         max-width: calc(100vw - 40px);
     }
 
+    .reel-overlay .video-overlay-content {
+        max-width: 100vw;
+    }
+
+    .reel-overlay .video-overlay-content .video-embed {
+        width: min(56.25dvh, 100vw);
+        height: min(100dvh, 177.777vw);
+        max-width: 100vw;
+        max-height: 100dvh;
+        aspect-ratio: 9 / 16;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    .reel-overlay .video-overlay-content .video-embed iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
     .video-overlay-bottom-controls {
         flex-wrap: wrap;
         gap: 6px;
