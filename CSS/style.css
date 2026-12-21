@@ -266,6 +266,29 @@ main {
     transition-delay: 0ms;
 }
 
+@media (max-width: 999px), (hover: none), (pointer: coarse) {
+    .section2 {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100svh;
+        grid-template-rows: auto;
+    }
+
+    .section2 .article-cards {
+        grid-template-rows: none;
+        align-self: start;
+    }
+
+    .section2 .article-card {
+        height: auto;
+        min-height: 12rem;
+    }
+
+    .article-card-subtitle {
+        width: 100%;
+    }
+}
+
 .article-card-pages {
     margin-top: auto;
 }
