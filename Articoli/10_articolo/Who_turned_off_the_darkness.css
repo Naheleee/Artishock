@@ -235,6 +235,8 @@ h2.titolo {
     font-family: 'Ronzino-Medium', sans-serif;
     font-size: clamp(2rem, 5vw, 4rem);
     font-weight: normal;
+    text-align: right;
+    transform: rotate(180deg);
     letter-spacing: -0.02em;
     line-height: 1;
     color: var(--color-white);
