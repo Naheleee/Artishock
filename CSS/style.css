@@ -136,13 +136,26 @@ main {
 
 @media (min-width: 1000px) {
     .section2 {
-        min-height: auto;
+        height: 100vh;
+        height: 100svh;
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .section2 .article-cards {
+        grid-template-rows: repeat(4, minmax(0, 1fr));
+        align-self: stretch;
+    }
+
+    .section2 .article-card {
+        height: 100%;
+        min-height: 0;
     }
 }
 
 .article-cards {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
     align-self: start;
     z-index: 2;
@@ -155,7 +168,7 @@ main {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    height: 14rem;
+    height: 12rem;
     min-width: 0;
     padding: 10px;
     box-sizing: border-box;
@@ -166,6 +179,10 @@ main {
     cursor: pointer;
     text-decoration: none;
     transition: color 800ms ease, transform 250ms ease;
+}
+
+.article-card--pink {
+    --article-card-grey: var(--color-pink);
 }
 
 .article-card::before {
@@ -236,6 +253,7 @@ main {
 }
 
 .article-card-subtitle {
+    width: 66.6667%;
     font-family: 'Ronzino-Regular', sans-serif;
     font-size: clamp(0.5rem, 5vw, 1rem);
     font-weight: normal;
@@ -625,6 +643,7 @@ ul.nav.is-hiding .nav-link {
 }
 
 .interlocalarrow svg,
+.article-card-pages svg,
 .arrow-detail-1 svg,
 .arrow-detail-2 svg {
     display: block;

@@ -1,5 +1,18 @@
 {
   "chapters": [{
+      "chapter_number": 0,
+      "alt": "...",
+      "title": "Artishock",
+      "description": "From Artichoke to Artishock",
+      "page_range": "",
+      "card_indicator": "right-arrow",
+      "url": "Articoli/00_intro/Intro.html",
+      "card_style": "pink",
+      "videos": [],
+      "text": "",
+      "students": []
+    },
+    {
       "chapter_number": 1,
       "alt": "...",
       "title": "While others sleep",
@@ -35,7 +48,7 @@
     {
       "chapter_number": 2,
       "alt": "...",
-      "title": "In the dark we discover we’re relevant",
+      "title": "In the Dark We Discover We’re Relevant",
       "description": "Filipino-American designer and educator Lucille Tenazas, former AIGA president, bridges cultures and disciplines through design.",
       "page_range": "14-20",
       "url": "Articoli/02_articolo/In_the_dark_we_discover_we’re_relevant.html",
@@ -51,7 +64,7 @@
     {
       "chapter_number": 3,
       "alt": "...",
-      "title": "Click!",
+      "title": "CLICK!",
       "description": "And everything changes. An experimental project exploring how typography and darkness shape our perception of reality.",
       "page_range": "21-30",
       "url": "Articoli/03_articolo/Click!.html",
@@ -193,7 +206,7 @@
       "alt": "...",
       "title": "Who turned off the darkness?",
       "description": "The bats' point of view. And Marzia Mattei's.",
-      "page_range": "68-79",
+      "page_range": "68-73",
       "url": "Articoli/10_articolo/Who_turned_off_the_darkness.html",
       "text": "The article explores bats in Ticino through an interview with researcher Marzia Mattei. She introduces the 24 species living in the region, their characteristics, behaviours and habitats, highlighting the natural areas that need protection. The interview also examines the cultural perception of bats, challenging common myths and prejudices surrounding these often misunderstood animals. It reveals their ecological importance and their essential role in maintaining biodiversity and the balance of local ecosystems.",
       "students": [{
@@ -314,6 +327,18 @@
           "name": "Sofia Ribeiro"
         }
       ]
+    },
+    {
+      "chapter_number": 15,
+      "alt": "...",
+      "title": "Colophon",
+      "description": "",
+      "page_range": "",
+      "url": "Articoli/15_outro/Outro.html",
+      "card_style": "pink",
+      "videos": [],
+      "text": "",
+      "students": []
     }
   ]
 }

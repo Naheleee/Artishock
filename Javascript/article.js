@@ -534,20 +534,20 @@ async function initArticlePage() {
         if (typeof chapter.title !== "string" || !chapter.title.trim()) {
             throw new Error("Article title is missing.");
         }
-        if (typeof chapter.description !== "string" || !chapter.description.trim()) {
-            throw new Error("Article description is missing.");
+        if (chapter.description != null && typeof chapter.description !== "string") {
+            throw new Error("Article description must be a string.");
         }
-        if (typeof chapter.text !== "string" || !chapter.text.trim()) {
-            throw new Error("Article text is missing.");
+        if (chapter.text != null && typeof chapter.text !== "string") {
+            throw new Error("Article text must be a string.");
         }
         if (articleTitle) {
             articleTitle.textContent = chapter.title;
         }
         if (subtitle) {
-            subtitle.textContent = chapter.description;
+            subtitle.textContent = chapter.description || "";
         }
         if (articleText) {
-            articleText.textContent = chapter.text;
+            articleText.textContent = chapter.text || "";
             setupArticleTextScroll(articleText);
         }
         const videoThumbnail = document.querySelector(".video-thumbnail img");
@@ -555,35 +555,40 @@ async function initArticlePage() {
             const chapterVideos = Array.isArray(chapter.videos)
                 ? chapter.videos
                 : [{ thumbnail: chapter.image }];
-            if (!chapterVideos.length
-                || chapterVideos.some((video) => (
+            if (!chapterVideos.length) {
+                const videoFeature = document.querySelector(".video-feature");
+                const videoOverlay = document.querySelector(".video-overlay");
+                if (videoFeature) videoFeature.remove();
+                if (videoOverlay) videoOverlay.remove();
+            } else if (chapterVideos.some((video) => (
                     !video
                     || typeof video.thumbnail !== "string"
                     || !video.thumbnail.trim()
                 ))) {
                 throw new Error("Article video thumbnails are missing.");
-            }
-            const firstThumbnail = mobileVideoMedia.matches
-                && typeof chapterVideos[0].mobileThumbnail === "string"
-                ? chapterVideos[0].mobileThumbnail
-                : chapterVideos[0].thumbnail;
-            videoThumbnail.src = new URL(firstThumbnail, siteRoot).href;
+            } else {
+                const firstThumbnail = mobileVideoMedia.matches
+                    && typeof chapterVideos[0].mobileThumbnail === "string"
+                    ? chapterVideos[0].mobileThumbnail
+                    : chapterVideos[0].thumbnail;
+                videoThumbnail.src = new URL(firstThumbnail, siteRoot).href;
 
-            const videoOptions = document.querySelectorAll("[data-video-select]");
-            videoOptions.forEach((option) => {
-                const videoIndex = Number(option.dataset.videoIndex);
-                const video = chapterVideos[videoIndex];
-                if (video) {
-                    option.dataset.videoThumbnail = new URL(video.thumbnail, siteRoot).href;
-                    if (typeof video.mobileThumbnail === "string" && video.mobileThumbnail.trim()) {
-                        option.dataset.videoMobileThumbnail = new URL(video.mobileThumbnail, siteRoot).href;
+                const videoOptions = document.querySelectorAll("[data-video-select]");
+                videoOptions.forEach((option) => {
+                    const videoIndex = Number(option.dataset.videoIndex);
+                    const video = chapterVideos[videoIndex];
+                    if (video) {
+                        option.dataset.videoThumbnail = new URL(video.thumbnail, siteRoot).href;
+                        if (typeof video.mobileThumbnail === "string" && video.mobileThumbnail.trim()) {
+                            option.dataset.videoMobileThumbnail = new URL(video.mobileThumbnail, siteRoot).href;
+                        }
+                        if (typeof video.id === "string" && video.id.trim()) {
+                            option.dataset.videoId = video.id;
+                        }
                     }
-                    if (typeof video.id === "string" && video.id.trim()) {
-                        option.dataset.videoId = video.id;
-                    }
-                }
-            });
-            selectArticleVideoFromUrl(false);
+                });
+                selectArticleVideoFromUrl(false);
+            }
         }
         document.title = chapter.title;
 
@@ -641,6 +646,11 @@ async function initArticlePage() {
                 : null);
 
             if (navbar) {
+                navbar.replaceChildren(...Array.from(
+                    { length: data.chapters.length },
+                    () => document.createElement("span")
+                ));
+                navbar.style.gridTemplateColumns = `repeat(${data.chapters.length}, minmax(0, 1fr))`;
                 navbar.removeAttribute("aria-hidden");
                 navbar.setAttribute("role", "navigation");
                 navbar.setAttribute("aria-label", "Article pages");
@@ -704,10 +714,12 @@ async function initArticlePage() {
             }
 
             if (pageRange) {
-                if (typeof chapter.page_range !== "string" || !chapter.page_range.trim()) {
-                    throw new Error("Article page range is missing.");
+                if (chapter.page_range != null && typeof chapter.page_range !== "string") {
+                    throw new Error("Article page range must be a string.");
                 }
-                pageRange.textContent = chapter.page_range.replace("-", " - ");
+                pageRange.textContent = chapter.page_range
+                    ? chapter.page_range.replace("-", " - ")
+                    : "";
             }
     } catch (error) {
         console.error("Failed to load article data.", error);

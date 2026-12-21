@@ -401,21 +401,45 @@ if (articleCards) {
 
             data.chapters.forEach((chapter) => {
                 const card = document.createElement("a");
-                card.className = "article-card col-1";
+                card.className = chapter.card_style === "pink"
+                    ? "article-card article-card--pink col-1"
+                    : "article-card col-1";
                 card.href = chapter.url;
 
                 const title = document.createElement("h3");
                 title.textContent = chapter.title;
 
-                const subtitle = document.createElement("p");
-                subtitle.className = "article-card-subtitle";
-                subtitle.textContent = articleCardSubtitles.get(chapter.chapter_number) || chapter.description;
+                card.append(title);
 
-                const pages = document.createElement("h3");
-                pages.className = "article-card-pages";
-                pages.textContent = chapter.page_range.replace(/\s+/g, "");
+                const subtitleText = articleCardSubtitles.get(chapter.chapter_number) || chapter.description;
+                if (typeof subtitleText === "string" && subtitleText.trim()) {
+                    const subtitle = document.createElement("p");
+                    subtitle.className = "article-card-subtitle";
+                    subtitle.textContent = subtitleText;
+                    card.append(subtitle);
+                }
 
-                card.append(title, subtitle, pages);
+                if (typeof chapter.page_range === "string" && chapter.page_range.trim()) {
+                    const pages = document.createElement("h3");
+                    pages.className = "article-card-pages";
+                    pages.textContent = chapter.page_range.replace(/\s+/g, "");
+                    card.append(pages);
+                } else if (chapter.card_indicator === "right-arrow") {
+                    const pages = document.createElement("h3");
+                    pages.className = "article-card-pages";
+                    pages.setAttribute("aria-hidden", "true");
+
+                    const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                    arrow.setAttribute("viewBox", "0 0 24 24");
+                    arrow.setAttribute("focusable", "false");
+
+                    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    path.setAttribute("d", "M4 12h15M13 5l7 7-7 7");
+                    arrow.append(path);
+                    pages.append(arrow);
+                    card.append(pages);
+                }
+
                 articleCards.append(card);
             });
         })
