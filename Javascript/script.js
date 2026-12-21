@@ -497,7 +497,7 @@ const updateActiveCurator = () => {
     const viewportCenter = window.innerHeight / 2;
 
     curatorLists.forEach((list) => {
-        const names = list.querySelectorAll(":scope > span:not(:first-child)");
+        const names = list.querySelectorAll(":scope > span:not(:first-child):not(.curator-legend)");
         let activeName = null;
 
         if (deviceLayoutMedia.matches) {

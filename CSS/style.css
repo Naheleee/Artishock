@@ -125,9 +125,30 @@ main {
 
 .section1 > .introduzione,
 .section1 > .descrizionemagazine,
+.section1 > .language-button,
 .section1 > .bottom-section1 {
     position: relative;
     z-index: 4;
+}
+
+.language-button {
+    grid-column: 10 / span 1;
+    grid-row: 1;
+    align-self: start;
+    justify-self: start;
+    color: var(--color-grey);
+    font-family: 'Ronzino-Medium', sans-serif;
+    font-size: clamp(0.875rem, 3vw, 1.5rem);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.language-en {
+    color: var(--color-pink);
+}
+
+.language-it {
+    color: var(--color-white);
 }
 
 .section2 {
@@ -362,16 +383,39 @@ main {
     flex-direction: column;
 }
 
+.teachers-column {
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.curator-role-lists {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.curator-role-title {
+    margin: 0;
+}
+
 .curators-title span:first-child {
     margin-bottom: 1em;
 }
 
-.curators-title span:hover {
+.curator-role-title span:first-child {
+    margin-bottom: 0;
+}
+
+.teachers-list:not(.curator-role-title) > span:first-child {
+    margin-bottom: 0;
+}
+
+.curators-title span:not(.curator-legend):hover {
     color: var(--color-pink);
     cursor: default;
 }
 
-.curators-title>span:not(:first-child).is-scroll-active {
+.curators-title>span:not(:first-child):not(.curator-legend).is-scroll-active {
     color: var(--color-pink);
 }
 
@@ -379,10 +423,22 @@ main {
     display: flex;
     align-items: center;
     gap: 2px;
+    color: var(--color-pink);
+}
+
+.section4 .teachers-list>span:first-child,
+.section4 .students-title>span:first-child {
+    cursor: default;
 }
 
 .teachers-list>span {
     transition: all 0.2s ease-in-out;
+}
+
+.section4 .teachers-list>span:first-child:hover,
+.section4 .students-title>span:first-child:hover {
+    color: var(--color-pink);
+    cursor: default;
 }
 
 .teachers-list>span:first-child:hover {
@@ -423,9 +479,10 @@ main {
     display: flex;
     align-items: center;
     gap: 2px;
+    color: var(--color-pink);
 }
 
-.students-title>span {
+.students-title>span:not(.curator-legend) {
     transition: all 0.2s ease-in-out;
 }
 
@@ -440,12 +497,12 @@ main {
     height: 0.7em;
 }
 
-.students-title>span:not(:first-child) {
+.students-title>span:not(:first-child):not(.curator-legend) {
     display: flex;
     align-items: center;
 }
 
-.students-title>span:not(:first-child)::before {
+.students-title>span:not(:first-child):not(.curator-legend)::before {
     content: "";
     flex: 0 0 0;
     height: 0.7em;
@@ -456,8 +513,8 @@ main {
     transition: all 0.2s ease-in-out;
 }
 
-.students-title>span:not(:first-child):hover::before,
-.students-title>span:not(:first-child).is-scroll-active::before {
+.students-title>span:not(:first-child):not(.curator-legend):hover::before,
+.students-title>span:not(:first-child):not(.curator-legend).is-scroll-active::before {
     flex-basis: 0.7em;
     width: 0.7em;
     margin-right: 2px;
@@ -1174,7 +1231,15 @@ ul.nav.is-hiding .nav-link {
     }
 
     .introduzione {
+        grid-column: span 2;
         grid-row: 1;
+    }
+
+    .language-button {
+        grid-column: 3 / span 1;
+        grid-row: 1;
+        justify-self: start;
+        font-size: clamp(0.875rem, min(4vw, 2vh), 1.5rem);
     }
 
     .descrizionemagazine {

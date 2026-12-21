@@ -34,15 +34,9 @@ imagePreloaderScript.addEventListener("error", () => {
 document.head.append(imagePreloaderScript);
 
 transitionStyle.textContent = `
-    html,
-    body {
-        height: 100%;
-        overflow: hidden;
-    }
     main {
-        height: 100vh;
-        height: 100dvh;
-        min-height: 0;
+        height: auto;
+        padding-bottom: 120px;
         touch-action: pan-y;
     }
     .article-page-transition {
@@ -61,6 +55,19 @@ transitionStyle.textContent = `
     .bottom-section {
         line-height: 1.3;
     }
+    .article-text-fade {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 100%;
+        z-index: 0;
+        height: 60px;
+        pointer-events: none;
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000 100%);
+        opacity: 1;
+        transition: opacity 350ms ease;
+    }
     h2.titolo {
         font-size: 4rem !important;
         line-height: 1 !important;
@@ -77,26 +84,43 @@ transitionStyle.textContent = `
         letter-spacing: 0 !important;
     }
     @media (min-width: 1000px) {
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
         main {
+            height: 100vh;
+            height: 100dvh;
+            min-height: 0;
+            overflow: hidden;
             align-content: start;
+            padding-bottom: 64px;
         }
         .bottom-section {
-            position: absolute;
+            position: fixed;
             left: 30px;
             right: 30px;
             bottom: 30px;
             grid-column: span 12;
             align-self: end;
+            z-index: 10001;
         }
         h2.titolo {
             min-height: 1lh;
         }
         p.sottotitolo,
         p.testo {
-            min-height: 13.2rem;
+            min-height: 0;
         }
         p.sottotitolo {
             line-height: 1;
+        }
+        .back-home {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            z-index: 10001;
         }
     }
     .back-home .interlocalarrow {
@@ -105,12 +129,25 @@ transitionStyle.textContent = `
         margin-top: 10px;
     }
     @media (max-width: 999px) {
+        .article-text-fade {
+            display: block;
+        }
+        html {
+            scrollbar-color: var(--color-pink) var(--color-black);
+        }
+        html::-webkit-scrollbar-thumb {
+            background-color: var(--color-pink);
+        }
+        html::-webkit-scrollbar-track {
+            background-color: var(--color-black);
+        }
         h2.titolo {
             font-size: clamp(1.75rem, 6vw, 3rem) !important;
         }
         main {
-            grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+            grid-template-rows: none;
             align-content: start;
+            padding-bottom: 110px;
         }
         img.immaginearticolo,
         h2.titolo,
@@ -127,26 +164,12 @@ transitionStyle.textContent = `
         
         p.col-6.testo {
             min-height: 0;
-            max-height: 100%;
-            overflow-x: hidden;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            scrollbar-width: none;
-            touch-action: pan-y;
+            max-height: none;
+            overflow: visible;
+            overscroll-behavior: auto;
+            touch-action: auto;
             font-size: clamp(1rem, 5vw, 1.25rem);
             line-height: 1.25;
-        }
-        p.col-6.testo::-webkit-scrollbar {
-            display: none;
-        }
-        .article-text-fade {
-            position: absolute;
-            z-index: 3;
-            height: 44px;
-            pointer-events: none;
-            background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000 100%);
-            opacity: 0;
-            transition: opacity 350ms ease;
         }
         p.col-6.sottotitolo {
             font-size: clamp(1.5rem, 4vw, 1.75rem) !important;
@@ -161,14 +184,18 @@ transitionStyle.textContent = `
             top: 95%;
         }
         .bottom-section {
-            position: relative;
-            left: auto;
-            right: auto;
-            bottom: auto;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 0 20px 20px;
+            box-sizing: border-box;
             grid-column: span 6;
             grid-template-columns: repeat(6, minmax(0, 1fr));
             grid-template-rows: auto auto;
             gap: 10px;
+            z-index: 10001;
+            background-color: var(--color-black);
         }
         main::after {
             display: none;
@@ -197,13 +224,14 @@ transitionStyle.textContent = `
             justify-self: end;
         }
         .back-home {
-            position: relative;
-            top: auto;
+            position: sticky;
+            top: 20px;
             left: auto;
             grid-column: 1;
             grid-row: 1;
             justify-self: start;
             align-self: start;
+            z-index: 10001;
         }
         .back-home .interlocalarrow {
             margin: 0;
@@ -253,7 +281,7 @@ transitionStyle.textContent = `
     @media (max-width: 999px) and (max-height: 700px) {
         main {
             gap: 4px;
-            padding: 20px;
+            padding: 20px 20px 110px;
         }
         h2.titolo {
             font-size: clamp(1.5rem, 4.5vh, 2rem) !important;
@@ -269,7 +297,7 @@ transitionStyle.textContent = `
     @media (min-width: 1000px) and (max-height: 800px) {
         main {
             gap: 12px;
-            padding: 20px;
+            padding: 20px 20px 64px;
         }
         .bottom-section {
             left: 20px;
@@ -281,10 +309,13 @@ transitionStyle.textContent = `
             max-height: 40vh;
         }
         h2.titolo {
-            font-size: clamp(2rem, 6vh, 4rem);
+            font-size: clamp(1.75rem, 6vh, 4rem) !important;
         }
         p.sottotitolo {
-            font-size: clamp(1.25rem, 3.5vh, 2rem);
+            font-size: clamp(1.25rem, 3.5vh, 2rem) !important;
+        }
+        p.testo {
+            font-size: clamp(0.7rem, 1.6vh, 1rem) !important;
         }
     }
     @media (max-width: 999px) {
@@ -413,8 +444,14 @@ async function navigateTo(target, { updateHistory = true } = {}) {
         if (targetStylesheet) {
             const currentStylesheet = document.querySelector('link[rel="stylesheet"]');
             const stylesheetUrl = new URL(targetStylesheet.getAttribute("href"), targetUrl);
-            if (currentStylesheet) {
-                currentStylesheet.href = stylesheetUrl.href;
+            if (currentStylesheet && currentStylesheet.href !== stylesheetUrl.href) {
+                await new Promise((resolve, reject) => {
+                    currentStylesheet.addEventListener("load", resolve, { once: true });
+                    currentStylesheet.addEventListener("error", () => {
+                        reject(new Error(`Could not load article stylesheet: ${stylesheetUrl.href}`));
+                    }, { once: true });
+                    currentStylesheet.href = stylesheetUrl.href;
+                });
             }
         }
 
@@ -429,6 +466,7 @@ async function navigateTo(target, { updateHistory = true } = {}) {
         }
         await initArticlePage();
         await waitForArticleImages(currentMain);
+        window.scrollTo(0, 0);
 
         requestAnimationFrame(() => {
             transitionOverlay.style.opacity = "0";
@@ -470,39 +508,21 @@ window.addEventListener("popstate", async () => {
 function setupArticleTextScroll(articleText) {
     if (!articleText) return;
 
-    let textFade = articleText.nextElementSibling;
-    if (!textFade || !textFade.classList.contains("article-text-fade")) {
+    const main = articleText.closest("main");
+    const bottomSection = main && main.querySelector(".bottom-section");
+    if (!bottomSection) {
+        console.error("Could not locate the article bottom section for the text fade.");
+        return;
+    }
+
+    let textFade = main.querySelector(".article-text-fade");
+    if (!textFade) {
         textFade = document.createElement("span");
         textFade.className = "article-text-fade";
         textFade.setAttribute("aria-hidden", "true");
-        articleText.after(textFade);
     }
 
-    const updateFade = () => {
-        if (window.matchMedia("(min-width: 1000px)").matches) {
-            textFade.style.opacity = "0";
-            textFade.style.width = "0";
-            return;
-        }
-
-        const remaining = articleText.scrollHeight - articleText.scrollTop - articleText.clientHeight;
-        const main = articleText.closest("main");
-        if (main) {
-            const textRect = articleText.getBoundingClientRect();
-            const mainRect = main.getBoundingClientRect();
-            textFade.style.left = `${textRect.left - mainRect.left}px`;
-            textFade.style.top = `${textRect.bottom - mainRect.top - 44}px`;
-            textFade.style.width = `${textRect.width}px`;
-        }
-        textFade.style.opacity = remaining > 8 ? "1" : "0";
-    };
-
-    if (!articleText.dataset.scrollFadeBound) {
-        articleText.dataset.scrollFadeBound = "true";
-        articleText.addEventListener("scroll", updateFade, { passive: true });
-        window.addEventListener("resize", updateFade);
-    }
-    window.requestAnimationFrame(updateFade);
+    bottomSection.prepend(textFade);
 }
 
 async function initArticlePage() {
