@@ -485,8 +485,24 @@ main {
     width: 0;
     margin-right: 0;
     opacity: 0;
-    background: url("../Assets/Images/rel_symbol_2.png") center / contain no-repeat;
+    background: url("../Assets/Images/tec_symbol_2.png") center / contain no-repeat;
     transition: all 0.2s ease-in-out;
+}
+
+.curator-role-title--editor-in-chief > span:not(:first-child)::before {
+    background-image: url("../Assets/Images/cap_symbol_2.png");
+}
+
+.curator-role-title--coordinator > span:not(:first-child)::before {
+    background-image: url("../Assets/Images/coo_symbol_2.png");
+}
+
+.curator-role-title--art-director > span:not(:first-child)::before {
+    background-image: url("../Assets/Images/ard_symbol_2.png");
+}
+
+.curator-role-title--assistant > span:not(:first-child)::before {
+    background-image: url("../Assets/Images/asi_symbol_2.png");
 }
 
 .teachers-list>span:not(:first-child):hover::before,
