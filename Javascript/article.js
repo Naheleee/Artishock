@@ -381,7 +381,8 @@ async function loadChapterData() {
     if (chapterData) return chapterData;
 
     const siteRoot = new URL("../../", document.baseURI);
-    const response = await fetch(new URL("JSON/chapters.json", siteRoot), {
+    const languageFile = window.localStorage.getItem("artishock.language") === "it" ? "ITA" : "ENG";
+    const response = await fetch(new URL(`JSON/chapters_${languageFile}.json`, siteRoot), {
         cache: "no-cache"
     });
     if (!response.ok) {

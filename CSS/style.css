@@ -132,6 +132,10 @@ main {
 }
 
 .language-button {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
     grid-column: 10 / span 1;
     grid-row: 1;
     align-self: start;
@@ -141,6 +145,12 @@ main {
     font-size: clamp(0.875rem, 3vw, 1.5rem);
     line-height: 1;
     white-space: nowrap;
+    cursor: pointer;
+}
+
+.language-button:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
 }
 
 .language-en {
@@ -149,6 +159,18 @@ main {
 
 .language-it {
     color: var(--color-white);
+}
+
+.language-separator {
+    color: var(--color-white);
+}
+
+.language-button[data-language="it"] .language-en {
+    color: var(--color-white);
+}
+
+.language-button[data-language="it"] .language-it {
+    color: var(--color-pink);
 }
 
 .section2 {
@@ -398,11 +420,11 @@ main {
     margin: 0;
 }
 
-.curators-title span:first-child {
+.curators-title > span:first-child {
     margin-bottom: 1em;
 }
 
-.curator-role-title span:first-child {
+.curator-role-title > span:first-child {
     margin-bottom: 0;
 }
 
@@ -480,6 +502,7 @@ main {
     align-items: center;
     gap: 2px;
     color: var(--color-pink);
+    margin-bottom: 0;
 }
 
 .students-title>span:not(.curator-legend) {

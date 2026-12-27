@@ -14,6 +14,9 @@ if (navigationEntry && navigationEntry.type === "reload") {
 }
 
 const navLinks = document.querySelectorAll(".nav-link");
+const languageLabels = document.querySelectorAll(
+    ".nav-link-label, .curator-language-label, .edition-label, .descrizionemagazine, .edition-language-label"
+);
 const nav = document.querySelector("ul.nav");
 const magazineSection = document.querySelector("#section1-magazine");
 const sections = document.querySelectorAll(".sections");
@@ -21,6 +24,28 @@ const gradientSymbols = document.querySelectorAll(".gradient-symbol1, .gradient-
 const articleCards = document.querySelector(".article-cards");
 const editionsList = document.querySelector(".editions-list");
 const editionImage = document.querySelector(".editions-image img");
+const languageButton = document.querySelector(".language-button");
+const languagePreferenceKey = "artishock.language";
+let selectedLanguage = window.localStorage.getItem(languagePreferenceKey) === "it" ? "it" : "en";
+
+const updateLanguageUI = () => {
+    languageLabels.forEach((label) => {
+        label.textContent = selectedLanguage === "it"
+            ? label.dataset.languageIt
+            : label.dataset.languageEn;
+    });
+
+    if (languageButton) {
+        languageButton.dataset.language = selectedLanguage;
+        languageButton.setAttribute("aria-pressed", String(selectedLanguage === "it"));
+        languageButton.setAttribute(
+            "aria-label",
+            selectedLanguage === "it" ? "Switch to English" : "Switch to Italian"
+        );
+    }
+};
+
+updateLanguageUI();
 
 if (magazineSection) {
     const magazineFrame = magazineSection.querySelector(".magazine-frame");
@@ -386,19 +411,25 @@ if (articleCards) {
             template.content.textContent.trim()
         ])
     );
+    let articleCardsLoadId = 0;
 
-    fetch("JSON/chapters.json")
-        .then((response) => {
+    const loadArticleCards = async (language) => {
+        const loadId = ++articleCardsLoadId;
+
+        try {
+            const languageFile = language === "it" ? "ITA" : "ENG";
+            const response = await fetch(`JSON/chapters_${languageFile}.json`);
             if (!response.ok) {
                 throw new Error(`Could not load articles: ${response.status}`);
             }
-            return response.json();
-        })
-        .then((data) => {
+            const data = await response.json();
             if (!Array.isArray(data.chapters)) {
                 throw new Error("Article data must contain a chapters array.");
             }
 
+            if (loadId !== articleCardsLoadId) return;
+
+            articleCards.querySelectorAll(".article-card, .article-cards-error").forEach((card) => card.remove());
             data.chapters.forEach((chapter) => {
                 const card = document.createElement("a");
                 card.className = chapter.card_style === "pink"
@@ -442,11 +473,33 @@ if (articleCards) {
 
                 articleCards.append(card);
             });
-        })
-        .catch((error) => {
+        } catch (error) {
+            if (loadId !== articleCardsLoadId) return;
+
             console.error("Failed to load article cards.", error);
-            articleCards.textContent = "Articles could not be loaded.";
+            articleCards.querySelectorAll(".article-card").forEach((card) => card.remove());
+
+            let errorMessage = articleCards.querySelector(".article-cards-error");
+            if (!errorMessage) {
+                errorMessage = document.createElement("p");
+                errorMessage.className = "article-cards-error";
+                errorMessage.setAttribute("role", "status");
+                articleCards.append(errorMessage);
+            }
+            errorMessage.textContent = "Articles could not be loaded.";
+        }
+    };
+
+    if (languageButton) {
+        languageButton.addEventListener("click", () => {
+            selectedLanguage = selectedLanguage === "en" ? "it" : "en";
+            window.localStorage.setItem(languagePreferenceKey, selectedLanguage);
+            updateLanguageUI();
+            loadArticleCards(selectedLanguage);
         });
+    }
+
+    loadArticleCards(selectedLanguage);
 }
 
 gradientSymbols.forEach((symbol) => {

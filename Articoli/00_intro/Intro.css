@@ -719,9 +719,11 @@ h2.titolo {
     color: var(--color-white);
     margin: 0;
     padding: 0;
+    transform: translateY(calc(100% + 20px));
 }
 
 p.sottotitolo {
+    grid-column: 1 / span 4;
     font-family: 'Ronzino-Regular', sans-serif;
     font-size: clamp(1rem, 5vw, 2rem);
     font-weight: normal;
@@ -730,9 +732,11 @@ p.sottotitolo {
     color: var(--color-white);
     margin: 0;
     padding: 0;
+    transform: translateY(calc(clamp(2rem, 5vw, 4rem) + 20px));
 }
 
 p.testo {
+    grid-column: 7 / span 6;
     font-family: 'Ronzino-Regular', sans-serif;
     font-size: clamp(0.5rem, 5vw, 1rem);
     font-weight: normal;
@@ -741,6 +745,7 @@ p.testo {
     color: var(--color-grey);
     margin: 0;
     padding: 0;
+    white-space: pre-line;
 }
 
 .bottom-section {
@@ -961,10 +966,12 @@ p.testo {
 
     h2.titolo {
         grid-column: span 12;
+        transform: none;
     }
 
     p.sottotitolo {
         grid-column: span 12;
+        transform: none;
     }
 
     p.testo {
