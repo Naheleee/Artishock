@@ -803,55 +803,7 @@ p.testo {
 
 .colophon-role-names span,
 .colophon-student-names span {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    transition: color 0.2s ease-in-out;
-}
-
-.colophon-role-names span::before,
-.colophon-student-names span::before {
-    flex: 0 0 0;
-    width: 0;
-    height: 0.8em;
-    margin-right: 0;
-    content: "";
-    opacity: 0;
-    background: center / contain no-repeat;
-    transition: all 0.2s ease-in-out;
-}
-
-.colophon-role-names span::before {
-    background-image: url("../../Assets/Images/tec_symbol_2.png");
-}
-
-.colophon-role--editor-in-chief .colophon-role-names span::before {
-    background-image: url("../../Assets/Images/cap_symbol_2.png");
-}
-
-.colophon-role--coordinator .colophon-role-names span::before {
-    background-image: url("../../Assets/Images/coo_symbol_2.png");
-}
-
-.colophon-role--art-director .colophon-role-names span::before {
-    background-image: url("../../Assets/Images/ard_symbol_2.png");
-}
-
-.colophon-role--assistant .colophon-role-names span::before {
-    background-image: url("../../Assets/Images/asi_symbol_2.png");
-}
-
-.colophon-role-names span:hover,
-.colophon-student-names span:hover {
-    color: var(--color-pink);
-}
-
-.colophon-role-names span:hover::before,
-.colophon-student-names span:hover::before {
-    flex-basis: 0.8em;
-    width: 0.8em;
-    margin-right: 2px;
-    opacity: 1;
+    display: block;
 }
 
 .colophon-students {
@@ -862,18 +814,14 @@ p.testo {
     margin-bottom: 0;
 }
 
-.colophon-students-title img,
-.colophon-student-names span::before {
+.colophon-students-title img {
     width: 0.7em;
     height: 0.7em;
+    object-fit: contain;
 }
 
 .colophon-student-names span {
     break-inside: avoid;
-}
-
-.colophon-student-names span::before {
-    background-image: url("../../Assets/Images/stu_symbol_2.png");
 }
 
 .colophon-production-lists {
@@ -886,6 +834,13 @@ p.testo {
 
 .colophon-production-list--special-thanks {
     grid-column: 10 / span 2;
+}
+
+.colophon-roles,
+.colophon-students,
+.colophon-production-lists,
+.colophon-production-list--special-thanks {
+    margin-top: 15px;
 }
 
 .colophon-production-list {

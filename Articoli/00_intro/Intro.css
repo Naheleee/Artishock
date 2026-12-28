@@ -748,6 +748,12 @@ p.testo {
     white-space: pre-line;
 }
 
+@media (min-width: 1000px) {
+    p.testo {
+        transform: translateY(10px);
+    }
+}
+
 .bottom-section {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));

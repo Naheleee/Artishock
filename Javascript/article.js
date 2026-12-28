@@ -529,6 +529,27 @@ function setupArticleTextScroll(articleText) {
 async function initArticlePage() {
     syncArticleImageSource();
 
+    const language = window.localStorage.getItem("artishock.language") === "it" ? "it" : "en";
+    [
+        [document.querySelector(".previous-article-btn"), language === "it" ? "Precedente" : "Previous"],
+        [document.querySelector(".next-article-btn"), language === "it" ? "Successivo" : "Next"]
+    ].forEach(([button, label]) => {
+        if (!button) return;
+
+        const labelNode = Array.from(button.childNodes).find((node) => (
+            node.nodeType === Node.TEXT_NODE && node.textContent.trim()
+        ));
+        if (!labelNode) {
+            console.error("Could not update article navigation label.");
+            return;
+        }
+        labelNode.textContent = label;
+    });
+
+    document.querySelectorAll(".colophon-language-label").forEach((label) => {
+        label.textContent = label.dataset[`language${language === "it" ? "It" : "En"}`];
+    });
+
     const articleTitle = document.querySelector(".titolo");
     const subtitle = document.querySelector(".sottotitolo");
     const articleText = document.querySelector(".testo");

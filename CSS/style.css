@@ -1196,7 +1196,7 @@ ul.nav.is-hiding .nav-link {
     object-fit: contain;
     object-position: top;
     box-sizing: border-box;
-    border: 1px solid var(--color-darkgrey);
+    filter: drop-shadow(0 0 1px var(--color-grey));
     z-index: 100;
 }
 
