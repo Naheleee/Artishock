@@ -21,9 +21,10 @@ function syncArticleImageSource() {
 
 mobileVideoMedia.addEventListener("change", syncArticleImageSource);
 
-if (isMobileViewport) {
-    document.documentElement.classList.add("is-native-youtube-controls");
-}
+// Use YouTube's own controls on every viewport. The article overlay keeps
+// the thumbnail, close button, and page structure while YouTube handles
+// playback, subtitles, volume, timeline, and keyboard controls.
+document.documentElement.classList.add("is-native-youtube-controls");
 
 const imagePreloaderScript = document.createElement("script");
 imagePreloaderScript.src = new URL("image-preloader.js", document.currentScript.src).href;
@@ -34,6 +35,19 @@ imagePreloaderScript.addEventListener("error", () => {
 document.head.append(imagePreloaderScript);
 
 transitionStyle.textContent = `
+    html.is-native-youtube-controls .video-overlay-content {
+        grid-template-rows: minmax(0, 1fr) 0;
+    }
+    html.is-native-youtube-controls .video-overlay-bottom-controls {
+        display: none;
+    }
+    html.is-native-youtube-controls .video-embed iframe,
+    .video-overlay.is-visible .video-embed iframe {
+        pointer-events: auto;
+    }
+    .video-overlay-close {
+        z-index: 20001;
+    }
     main {
         height: auto;
         padding-bottom: 120px;
@@ -1277,10 +1291,11 @@ function initializeArticleVideo(videoId) {
             playerVars: {
                 autoplay: 1,
                 cc_lang_pref: "it",
-                controls: isMobileViewport ? 1 : 0,
-                disablekb: isMobileViewport ? 0 : 1,
-                fs: isMobileViewport ? 1 : 0,
-                playsinline: isMobileViewport ? 0 : 1,
+                cc_load_policy: 1,
+                controls: 1,
+                disablekb: 0,
+                fs: 1,
+                playsinline: 1,
                 rel: 0
             },
             events: {
