@@ -719,6 +719,12 @@ h2.titolo {
     color: var(--color-white);
     margin: 0;
     padding: 0;
+    transform: translateY(calc(100% + 20px));
+}
+
+h2.titolo.colophon-title {
+    grid-column: 1 / span 3;
+    font-size: 4rem !important;
 }
 
 p.sottotitolo {
@@ -741,6 +747,176 @@ p.testo {
     color: var(--color-grey);
     margin: 0;
     padding: 0;
+}
+
+.colophon-curators {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+    align-self: start;
+    color: var(--color-white);
+    font-size: clamp(0.75rem, 1vw, 1rem);
+    line-height: 1.1;
+}
+
+.colophon-roles {
+    display: flex;
+    grid-column: 4 / span 2;
+    flex-direction: column;
+    gap: 0.8em;
+}
+
+.colophon-role {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.colophon-role-title,
+.colophon-students-title {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    color: var(--color-pink);
+    font-size: inherit;
+    font-weight: normal;
+}
+
+.colophon-role-title img {
+    width: 0.8em;
+    height: 0.8em;
+    object-fit: contain;
+}
+
+.colophon-role-names {
+    display: flex;
+    flex-direction: column;
+}
+
+.colophon-student-names {
+    display: flex;
+    flex-direction: column;
+}
+
+.colophon-role-names span,
+.colophon-student-names span {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    transition: color 0.2s ease-in-out;
+}
+
+.colophon-role-names span::before,
+.colophon-student-names span::before {
+    flex: 0 0 0;
+    width: 0;
+    height: 0.8em;
+    margin-right: 0;
+    content: "";
+    opacity: 0;
+    background: center / contain no-repeat;
+    transition: all 0.2s ease-in-out;
+}
+
+.colophon-role-names span::before {
+    background-image: url("../../Assets/Images/tec_symbol_2.png");
+}
+
+.colophon-role--editor-in-chief .colophon-role-names span::before {
+    background-image: url("../../Assets/Images/cap_symbol_2.png");
+}
+
+.colophon-role--coordinator .colophon-role-names span::before {
+    background-image: url("../../Assets/Images/coo_symbol_2.png");
+}
+
+.colophon-role--art-director .colophon-role-names span::before {
+    background-image: url("../../Assets/Images/ard_symbol_2.png");
+}
+
+.colophon-role--assistant .colophon-role-names span::before {
+    background-image: url("../../Assets/Images/asi_symbol_2.png");
+}
+
+.colophon-role-names span:hover,
+.colophon-student-names span:hover {
+    color: var(--color-pink);
+}
+
+.colophon-role-names span:hover::before,
+.colophon-student-names span:hover::before {
+    flex-basis: 0.8em;
+    width: 0.8em;
+    margin-right: 2px;
+    opacity: 1;
+}
+
+.colophon-students {
+    grid-column: 6 / span 2;
+}
+
+.colophon-students-title {
+    margin-bottom: 0;
+}
+
+.colophon-students-title img,
+.colophon-student-names span::before {
+    width: 0.7em;
+    height: 0.7em;
+}
+
+.colophon-student-names span {
+    break-inside: avoid;
+}
+
+.colophon-student-names span::before {
+    background-image: url("../../Assets/Images/stu_symbol_2.png");
+}
+
+.colophon-production-lists {
+    display: grid;
+    grid-column: 8 / span 2;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1em 0.6em;
+}
+
+.colophon-production-list--special-thanks {
+    grid-column: 10 / span 2;
+}
+
+.colophon-production-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.colophon-production-list h3,
+.colophon-production-list ul {
+    margin: 0;
+}
+
+.colophon-production-list h3 {
+    color: var(--color-pink);
+    font-size: inherit;
+    font-weight: normal;
+}
+
+.colophon-production-list ul {
+    padding: 0;
+    list-style: none;
+}
+
+.colophon-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em 1em;
+    margin-top: 0.6em;
+    color: var(--color-grey);
+    line-height: 0.8;
 }
 
 .bottom-section {
@@ -961,6 +1137,34 @@ p.testo {
 
     h2.titolo {
         grid-column: span 12;
+        transform: none;
+    }
+
+    h2.titolo.colophon-title {
+        grid-column: span 12;
+        font-size: clamp(1.75rem, 6vw, 3rem) !important;
+    }
+
+    .colophon-curators {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 12px;
+        font-size: clamp(0.75rem, 2.5vw, 1rem);
+    }
+
+    .colophon-roles,
+    .colophon-students {
+        grid-column: 1 / -1;
+    }
+
+    .colophon-production-lists {
+        grid-column: 1 / -1;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .colophon-production-list--special-thanks {
+        grid-column: 1 / -1;
+        grid-row: auto;
     }
 
     p.sottotitolo {

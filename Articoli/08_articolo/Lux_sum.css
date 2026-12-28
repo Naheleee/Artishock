@@ -554,3 +554,9 @@ main::after {
         grid-column: 2 / span 6;
     }
 }
+
+@media (min-width: 1000px) {
+    p.col-6.testo {
+        transform: translateY(4px);
+    }
+}

@@ -760,7 +760,7 @@ async function initArticlePage() {
     }
 }
 
-async function navigateBySwipe(direction) {
+async function navigateToAdjacentArticle(direction) {
     try {
         const data = await loadChapterData();
         const siteRoot = new URL("../../", document.baseURI);
@@ -776,9 +776,36 @@ async function navigateBySwipe(direction) {
         const target = data.chapters[chapterIndex + direction];
         if (target) await navigateTo(target);
     } catch (error) {
-        console.error("Failed to navigate between articles by swipe.", error);
+        console.error("Failed to navigate between articles.", error);
     }
 }
+
+document.addEventListener("keydown", (event) => {
+    if (
+        (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
+        || event.altKey
+        || event.ctrlKey
+        || event.metaKey
+        || event.shiftKey
+        || event.repeat
+        || event.defaultPrevented
+        || document.querySelector(".video-overlay.is-visible")
+    ) {
+        return;
+    }
+
+    if (
+        event.target instanceof Element
+        && event.target.closest(
+            "input, select, textarea, [contenteditable]:not([contenteditable='false']), [role='textbox'], [role='slider']"
+        )
+    ) {
+        return;
+    }
+
+    event.preventDefault();
+    void navigateToAdjacentArticle(event.key === "ArrowRight" ? 1 : -1);
+});
 
 let swipeStart = null;
 const swipeThreshold = 60;
@@ -802,7 +829,7 @@ document.addEventListener("pointerup", (event) => {
     swipeStart = null;
 
     if (Math.abs(deltaX) < swipeThreshold || Math.abs(deltaX) <= Math.abs(deltaY)) return;
-    void navigateBySwipe(deltaX < 0 ? 1 : -1);
+    void navigateToAdjacentArticle(deltaX < 0 ? 1 : -1);
 });
 
 document.addEventListener("pointercancel", () => {
@@ -852,7 +879,7 @@ document.addEventListener("wheel", (event) => {
     wheelSwipeDistance += Math.abs(deltaX);
     if (wheelSwipeDistance >= wheelSwipeThreshold) {
         wheelSwipeTriggered = true;
-        void navigateBySwipe(direction);
+        void navigateToAdjacentArticle(direction);
     }
 }, {
     passive: true
