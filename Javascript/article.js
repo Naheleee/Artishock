@@ -35,6 +35,26 @@ imagePreloaderScript.addEventListener("error", () => {
 document.head.append(imagePreloaderScript);
 
 transitionStyle.textContent = `
+    .video-translated-captions {
+        position: absolute;
+        left: 50%;
+        bottom: max(72px, calc(env(safe-area-inset-bottom) + 72px));
+        z-index: 20002;
+        width: min(82%, 920px);
+        transform: translateX(-50%);
+        color: #fff;
+        text-align: center;
+        font-family: Arial, sans-serif;
+        font-size: clamp(18px, 2.2vw, 32px);
+        line-height: 1.25;
+        text-shadow: 0 2px 3px #000, 0 0 3px #000;
+        pointer-events: none;
+        white-space: pre-wrap;
+    }
+    .video-overlay:fullscreen .video-translated-captions,
+    .video-overlay:-webkit-full-screen .video-translated-captions {
+        bottom: max(72px, env(safe-area-inset-bottom));
+    }
     html.is-native-youtube-controls .video-overlay-content {
         grid-template-rows: minmax(0, 1fr) 0;
     }
@@ -1227,9 +1247,12 @@ function closeArticleVideo() {
     articleVideoTimer = null;
     window.clearTimeout(articleVideoControlsTimer);
     articleVideoControlsTimer = null;
+    articleCaptionTranslationTimers.forEach((timer) => window.clearTimeout(timer));
+    articleCaptionTranslationTimers = [];
     overlay.classList.remove("controls-hidden");
     articleCaptionsEnabled = false;
     articleCaptionsModuleReady = false;
+    articleTranslatedCaptions = [];
     document.body.classList.remove("video-overlay-open");
     const playButton = document.querySelector("[data-video-play]");
     if (playButton) playButton.focus();
@@ -1247,6 +1270,8 @@ let articleVideoTimer = null;
 let articleVideoControlsTimer = null;
 let articleCaptionsEnabled = false;
 let articleCaptionsModuleReady = false;
+let articleCaptionTranslationTimers = [];
+let articleTranslatedCaptions = [];
 
 function loadYouTubeApi() {
     if (window.YT && typeof window.YT.Player === "function") {
@@ -1283,6 +1308,14 @@ function initializeArticleVideo(videoId) {
     embedHost.replaceChildren();
     const embed = document.createElement("div");
     embedHost.append(embed);
+    const overlayContent = embedHost.closest(".video-overlay-content");
+    let translatedCaptionLayer = overlayContent?.querySelector(".video-translated-captions");
+    if (!translatedCaptionLayer && overlayContent) {
+        translatedCaptionLayer = document.createElement("div");
+        translatedCaptionLayer.className = "video-translated-captions";
+        translatedCaptionLayer.setAttribute("aria-live", "off");
+        overlayContent.append(translatedCaptionLayer);
+    }
 
     loadYouTubeApi().then((youtube) => {
         if (request !== articleVideoRequest) return;
@@ -1291,10 +1324,12 @@ function initializeArticleVideo(videoId) {
             playerVars: {
                 autoplay: 1,
                 cc_lang_pref: "it",
-                cc_load_policy: 1,
+                cc_load_policy: 0,
                 controls: 1,
                 disablekb: 0,
                 fs: 1,
+                hl: "en",
+                origin: window.location.origin,
                 playsinline: 1,
                 rel: 0
             },
@@ -1315,10 +1350,14 @@ function initializeArticleVideo(videoId) {
                     if (typeof event.target.loadModule === "function") {
                         event.target.loadModule("captions");
                     }
+                    void loadEnglishTranslatedCaptions(videoId);
                     updateArticleVideoControls(event.target);
                     window.clearInterval(articleVideoTimer);
                     articleVideoTimer = window.setInterval(() => {
-                        if (articleVideoPlayer) updateArticleVideoTimeline(articleVideoPlayer);
+                        if (articleVideoPlayer) {
+                            updateArticleVideoTimeline(articleVideoPlayer);
+                            updateTranslatedCaptionLayer(articleVideoPlayer);
+                        }
                     }, 250);
                 },
                 onStateChange: (event) => updateArticleVideoControls(event.target),
@@ -1327,7 +1366,6 @@ function initializeArticleVideo(videoId) {
                         const captionOptions = event.target.getOptions("captions");
                         if (Array.isArray(captionOptions) && captionOptions.includes("track")) {
                             articleCaptionsModuleReady = true;
-                            setArticleVideoCaptions(articleCaptionsEnabled);
                         }
                     } catch (error) {
                         console.error("Could not load video subtitles.", error);
@@ -1385,15 +1423,87 @@ function updateArticleVideoCaptionControl() {
         : "Turn subtitles on");
 }
 
+function parseVttCaptionTime(value) {
+    const parts = value.trim().replace(",", ".").split(":");
+    if (parts.length === 3) {
+        return Number(parts[0]) * 3600 + Number(parts[1]) * 60 + Number(parts[2]);
+    }
+    if (parts.length === 2) {
+        return Number(parts[0]) * 60 + Number(parts[1]);
+    }
+    return Number(parts[0]) || 0;
+}
+
+function parseVttCaptions(text) {
+    return text.split(/\r?\n\r?\n/)
+        .map((block) => block.trim())
+        .filter((block) => block && !block.startsWith("WEBVTT"))
+        .map((block) => {
+            const lines = block.split(/\r?\n/);
+            const timingIndex = lines.findIndex((line) => line.includes(" --> "));
+            if (timingIndex < 0) return null;
+            const timing = lines[timingIndex].split(/\s+-->+\s+/);
+            if (timing.length < 2) return null;
+            return {
+                start: parseVttCaptionTime(timing[0]),
+                end: parseVttCaptionTime(timing[1].split(/\s+/)[0]),
+                text: lines.slice(timingIndex + 1).join("\n")
+            };
+        })
+        .filter(Boolean);
+}
+
+async function loadEnglishTranslatedCaptions(videoId) {
+    articleTranslatedCaptions = [];
+    const urls = [
+        `https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&lang=it&kind=asr&tlang=en&fmt=vtt`,
+        `https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&lang=it&tlang=en&fmt=vtt`
+    ];
+
+    for (const url of urls) {
+        try {
+            const response = await fetch(url, { credentials: "omit" });
+            if (!response.ok) continue;
+            const text = await response.text();
+            if (!text.trim()) continue;
+            const captions = parseVttCaptions(text);
+            if (captions.length) {
+                articleTranslatedCaptions = captions;
+                return;
+            }
+        } catch (error) {
+            console.warn("Could not load translated YouTube captions.", error);
+        }
+    }
+}
+
+function updateTranslatedCaptionLayer(player) {
+    const captionLayer = document.querySelector(".video-translated-captions");
+    if (!captionLayer) return;
+    if (!articleCaptionsEnabled || !articleTranslatedCaptions.length) {
+        captionLayer.textContent = "";
+        return;
+    }
+    const currentTime = player.getCurrentTime();
+    const activeCaption = articleTranslatedCaptions.find((caption) => (
+        currentTime >= caption.start && currentTime <= caption.end
+    ));
+    captionLayer.textContent = activeCaption ? activeCaption.text : "";
+}
+
 function setArticleVideoCaptions(enableCaptions) {
     articleCaptionsEnabled = enableCaptions;
     updateArticleVideoCaptionControl();
     if (!articleVideoPlayer) return;
 
     try {
-        articleVideoPlayer.setOption("captions", "track", enableCaptions
-            ? { languageCode: "it" }
-            : {});
+        if (!enableCaptions) {
+            articleCaptionTranslationTimers.forEach((timer) => window.clearTimeout(timer));
+            articleCaptionTranslationTimers = [];
+            articleVideoPlayer.setOption("captions", "track", {});
+            return;
+        }
+        articleVideoPlayer.setOption("captions", "track", {});
     } catch (error) {
         console.error("Could not change video subtitles.", error);
     }
